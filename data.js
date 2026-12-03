@@ -2,12 +2,19 @@
 // Source: FIRST_SEMESTER_EXAMINATION_TIMETABLE_2026_2027.pdf (14th – 22nd December 2026).
 // Each department row is three strings (9–11, 12–2, 2–4). Each string has 7 slots
 // separated by "|", one per exam day in DAYS order. An empty slot means no paper.
+//
+// WHEN YOU CHANGE ANYTHING: update `updated` and add 1 to `version`.
+// Subscribed calendars use `version` to replace old events with the new ones.
+// Then run `npm test` before pushing.
 
-window.TIMETABLE = {
+(function (root) {
+const TIMETABLE = {
   title: "First Semester Examination Timetable",
   session: "2026/2027 Academic Session",
   range: "14th – 22nd December 2026",
   venue: "Administrative Building",
+  updated: "2026-12-03",
+  version: 1,
   tzOffset: "+01:00", // West Africa Time (Cotonou / Lagos)
 
   days: [
@@ -96,3 +103,6 @@ window.TIMETABLE = {
     };
   })()
 };
+if (typeof module === "object" && module.exports) module.exports = TIMETABLE;
+else root.TIMETABLE = TIMETABLE;
+})(typeof self !== "undefined" ? self : this);

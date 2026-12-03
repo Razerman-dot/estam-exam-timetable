@@ -1,55 +1,61 @@
 (() => {
   "use strict";
   const T = window.TIMETABLE;
+  const C = window.ExamCore;
   const LEVELS = Object.keys(T.levels);
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const slug = (s) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  const norm = (s) => s.toUpperCase().replace(/\s+/g, "");
+  const STORE = "estam-exams-v2";
+  const params = new URLSearchParams(location.search);
 
-  const at = (date, hhmm) => new Date(`${date}T${hhmm}:00${T.tzOffset}`);
+  // ?now=2026-12-15T10:00+01:00 lets you preview how the page looks on a given day.
+  const nowParam = params.get("now") ? new Date(params.get("now")) : null;
+  const shift = nowParam && !isNaN(nowParam) ? nowParam.getTime() - Date.now() : 0;
+  const now = () => new Date(Date.now() + shift);
 
-  // Build a flat list of every paper for search and lookups
-  const ALL = [];
-  LEVELS.forEach((lvl) => T.levels[lvl].forEach(([dept, ...slots]) => {
-    slots.forEach((row, s) => row.split("|").forEach((code, d) => {
-      if (code) ALL.push({ lvl, dept, code, d, s });
-    }));
-  }));
+  // ---------- Data checks ----------
+  const check = C.validate(T);
+  if (check.errors.length) {
+    $("dataError").hidden = false;
+    $("dataError").textContent = `Part of this timetable failed its checks, so some papers may be missing. Please confirm with the exams office or the official PDF. (${check.errors[0]})`;
+    console.error("Timetable data errors:", check.errors);
+  }
+  if (check.warnings.length) {
+    $("warnings").textContent = `Inconsistencies in the official PDF: ${check.warnings.join(" · ")}. Confirm with the exams office.`;
+    console.warn("Timetable warnings:", check.warnings);
+  }
+  $("updated").textContent = new Date(`${T.updated}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
   // ---------- State ----------
-  const state = { lvl: "100", dept: T.levels["100"][0][0], fullLvl: null };
-  const params = new URLSearchParams(location.search);
+  const state = { lvl: LEVELS[0], dept: T.levels[LEVELS[0]][0][0], extras: [], fullLvl: null };
   let saved = null;
-  try { saved = JSON.parse(localStorage.getItem("estam-exams") || "null"); } catch (e) { /* ignore */ }
-  const fromUrl = params.get("level") && T.levels[params.get("level")];
-  if (fromUrl) {
+  try { saved = JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e) { /* storage unavailable */ }
+  if (params.get("level") && T.levels[params.get("level")]) {
     state.lvl = params.get("level");
-    const d = T.levels[state.lvl].find((r) => slug(r[0]) === params.get("dept"));
-    state.dept = d ? d[0] : T.levels[state.lvl][0][0];
+    const row = C.findDept(T, state.lvl, params.get("dept") || "");
+    state.dept = row ? row[0] : T.levels[state.lvl][0][0];
+    state.extras = (params.get("extra") || "").split(",").map((c) => c.replace(/-/g, " ").trim()).filter((c) => C.lookup(T, c)).map((c) => C.lookup(T, c).code);
   } else if (saved && T.levels[saved.lvl]) {
     state.lvl = saved.lvl;
-    state.dept = saved.dept;
+    const row = C.findDept(T, saved.lvl, saved.dept);
+    state.dept = row ? row[0] : T.levels[state.lvl][0][0];
+    state.extras = (saved.extras || []).filter((c) => C.lookup(T, c));
   }
 
-  function myPapers() {
-    const row = T.levels[state.lvl].find((r) => r[0] === state.dept) || T.levels[state.lvl][0];
-    state.dept = row[0];
-    const out = [];
-    T.days.forEach((day, d) => T.slots.forEach((slot, s) => {
-      const code = row[s + 1].split("|")[d];
-      if (code) out.push({ code, day, slot, start: at(day.date, slot.start), end: at(day.date, slot.end) });
-    }));
-    return out;
-  }
+  const mine = () => C.papersFor(T, state.lvl, state.dept, state.extras);
+  const extraParam = () => state.extras.map((c) => c.replace(/\s+/g, "-")).join(",");
 
   function persist() {
-    try { localStorage.setItem("estam-exams", JSON.stringify({ lvl: state.lvl, dept: state.dept })); } catch (e) { /* ignore */ }
+    try { localStorage.setItem(STORE, JSON.stringify({ lvl: state.lvl, dept: state.dept, extras: state.extras })); } catch (e) { /* ignore */ }
     const url = new URL(location.href);
     url.searchParams.set("level", state.lvl);
-    url.searchParams.set("dept", slug(state.dept));
-    history.replaceState(null, "", url.pathname + url.search + url.hash);
+    url.searchParams.set("dept", C.slug(state.dept));
+    if (state.extras.length) url.searchParams.set("extra", extraParam()); else url.searchParams.delete("extra");
+    try { history.replaceState(null, "", url.pathname + url.search + url.hash); } catch (e) { /* ignore */ }
   }
+
+  const when = (p) => `${p.day.day} ${p.day.label}, ${p.slot.label}`;
+  const timeOf = (t) => `${T.days[t.d].short} ${T.days[t.d].label} ${T.slots[t.s].short}`;
 
   // ---------- Pickers ----------
   function renderPickers() {
@@ -58,62 +64,98 @@
   }
 
   // ---------- My exams ----------
-  const todayKey = () => {
-    const now = new Date(Date.now() + 60 * 60 * 1000); // shift to WAT, then read as UTC
-    return now.toISOString().slice(0, 10);
-  };
-
   function renderMine() {
-    const papers = myPapers();
-    const now = new Date();
-    const tk = todayKey();
+    const { papers, clashes } = mine();
+    const t = now();
+    const today = C.dateKey(T, t);
+    const extraCount = papers.filter((p) => p.extra).length;
     $("myTitle").textContent = `${state.lvl} Level · ${state.dept}`;
-    $("mySub").textContent = `${papers.length} paper${papers.length === 1 ? "" : "s"} · ${T.venue}`;
-    $("myList").innerHTML = T.days.map((day) => {
-      const list = papers.filter((p) => p.day === day);
-      const past = at(day.date, "16:00") < now;
-      const cls = ["day", past ? "past" : "", day.date === tk ? "today" : ""].join(" ");
+    $("mySub").textContent = `${papers.length} paper${papers.length === 1 ? "" : "s"}${extraCount ? ` (incl. ${extraCount} carry-over)` : ""} · ${T.venue}`;
+
+    const clash = $("clash");
+    clash.hidden = !clashes.length;
+    clash.textContent = clashes.map((g) => `Clash: ${g.map((p) => p.code).join(" and ")} are both on ${when(g[0])}.`).join(" ") + (clashes.length ? " Speak to the exams office about this." : "");
+
+    $("myList").innerHTML = T.days.map((day, d) => {
+      const list = papers.filter((p) => p.d === d);
+      const past = C.at(T, day.date, T.slots[T.slots.length - 1].end) < t;
+      const isToday = day.date === today;
       const body = list.length
         ? list.map((p) => {
-            const live = p.start <= now && now < p.end;
-            return `<div class="paper"><span class="time">${p.slot.label}</span><span class="pcode">${esc(p.code)}</span>${live ? '<span class="tag">In progress</span>' : ""}</div>`;
+            const live = p.start <= t && t < p.end;
+            const done = p.end <= t;
+            const tags = [
+              live ? '<span class="tag live">In progress</span>' : "",
+              done && !past ? '<span class="tag done">Done</span>' : "",
+              p.extra ? '<span class="tag">Carry-over</span>' : "",
+              p.clash ? '<span class="tag bad">Clash</span>' : ""
+            ].join("");
+            const note = p.others.length ? `<span class="pnote">Also scheduled ${esc(p.others.map(timeOf).join(", "))} for another department. Confirm with the exams office.</span>` : "";
+            return `<div class="paper${done ? " is-done" : ""}"><span class="time">${p.slot.label}</span><span class="pcode">${esc(p.code)}</span>${tags}${note}</div>`;
           }).join("")
         : `<span class="free">No exam</span>`;
-      return `<li class="${cls}"><div class="dname">${day.day}<small>${day.label}${day.date === tk ? " · Today" : ""}</small></div><div class="papers">${body}</div></li>`;
+      return `<li class="day${past ? " past" : ""}${isToday ? " today" : ""}"><div class="dname">${day.day}<small>${day.label}${isToday ? " · Today" : ""}</small></div><div class="papers">${body}</div></li>`;
     }).join("");
-    renderNext(papers);
+
+    $("chips").innerHTML = state.extras.map((c) => `<li><span>${esc(c)}</span><button type="button" data-remove="${esc(c)}" aria-label="Remove ${esc(c)}">×</button></li>`).join("");
+    startCountdown(papers);
+    renderSync();
   }
 
-  // ---------- Next up / countdown ----------
+  // ---------- Next paper / countdown ----------
+  // The ticking numbers are not announced; only the paper changes are (see #announce).
   let tick = null;
-  function renderNext(papers) {
+  function startCountdown(papers) {
     clearInterval(tick);
     const box = $("next");
     const draw = () => {
-      const now = new Date();
-      const live = papers.find((p) => p.start <= now && now < p.end);
-      const next = papers.find((p) => p.start > now);
+      const t = now();
+      const live = papers.find((p) => p.start <= t && t < p.end);
+      const next = papers.find((p) => p.start > t);
+      let say = "";
       if (live) {
-        const mins = Math.ceil((live.end - now) / 60000);
-        box.innerHTML = `<div class="next-card live"><div><p class="lbl">Happening now</p><div class="code">${esc(live.code)}</div><p class="when">${live.slot.label} · ends in ${mins} min · ${T.venue}</p></div></div>`;
-        return;
+        const mins = Math.max(1, Math.ceil((live.end - t) / 60000));
+        box.innerHTML = `<div class="next-card live"><div><p class="lbl">Happening now</p><div class="code">${esc(live.code)}</div><p class="when">${live.slot.label} · ends in ${mins} min · ${T.venue}</p></div>${next ? `<p class="after">After this: <strong>${esc(next.code)}</strong>, ${when(next)}</p>` : ""}</div>`;
+        say = `${live.code} is in progress.`;
+      } else if (next) {
+        const ms = next.start - t;
+        const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60;
+        const first = papers.indexOf(next) === 0;
+        box.innerHTML = `<div class="next-card"><div><p class="lbl">${first ? "Your first paper" : "Next paper"}</p><div class="code">${esc(next.code)}</div><p class="when">${when(next)} · ${T.venue}</p></div>
+          <div class="count" aria-hidden="true"><div><b>${d}</b><span>days</span></div><div><b>${h}</b><span>hrs</span></div><div><b>${m}</b><span>min</span></div><div><b>${s}</b><span>sec</span></div></div></div>`;
+        say = `${first ? "Your first paper" : "Next paper"}: ${next.code}, ${when(next)}.`;
+      } else if (papers.length) {
+        box.innerHTML = `<div class="next-card over"><div><p class="lbl">All done</p><p class="when">All ${papers.length} of your papers this semester are finished. Well done.</p></div></div>`;
+        say = "All your papers are finished.";
+      } else {
+        box.innerHTML = "";
       }
-      if (!next) {
-        box.innerHTML = papers.length
-          ? `<div class="next-card over"><div><p class="lbl">All done</p><p class="when">Your ${papers.length} papers for this semester are finished. Well done.</p></div></div>`
-          : "";
-        return;
-      }
-      const ms = next.start - now;
-      const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60;
-      const idx = papers.indexOf(next);
-      box.innerHTML = `<div class="next-card"><div><p class="lbl">${idx === 0 ? "Your first paper" : "Next paper"}</p><div class="code">${esc(next.code)}</div><p class="when">${next.day.day} ${next.day.label} · ${next.slot.label} · ${T.venue}</p></div>
-        <div class="count" aria-label="Time left">
-          <div><b>${d}</b><span>days</span></div><div><b>${h}</b><span>hrs</span></div><div><b>${m}</b><span>min</span></div><div><b>${s}</b><span>sec</span></div>
-        </div></div>`;
+      if ($("announce").textContent !== say) $("announce").textContent = say;
     };
     draw();
     tick = setInterval(draw, 1000);
+  }
+
+  // ---------- Calendar sync ----------
+  const online = /^https?:$/.test(location.protocol) && location.hostname !== "";
+  function feedUrl() {
+    const base = `${location.origin}/cal/${state.lvl}/${C.slug(state.dept)}.ics`;
+    return state.extras.length ? `${base}?extra=${encodeURIComponent(extraParam())}` : base;
+  }
+  function renderSync() {
+    if (!online) { $("syncLinks").innerHTML = '<p class="sub">Calendar sync works once the site is online.</p>'; return; }
+    const https = feedUrl();
+    const webcal = https.replace(/^https?:/, "webcal:");
+    const name = `ESTAM exams - ${state.lvl}L ${state.dept}`;
+    const links = [
+      ["Google Calendar", "Android, or Gmail on any device", `https://calendar.google.com/calendar/render?cid=${encodeURIComponent(webcal)}`, true],
+      ["Apple Calendar", "iPhone, iPad, Mac", webcal, false],
+      ["Outlook", "Outlook.com, Hotmail, Microsoft 365", `https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(https)}&name=${encodeURIComponent(name)}`, true],
+      ["Download .ics file", "One-time import, won't update", `${https}${https.includes("?") ? "&" : "?"}download=1`, false]
+    ];
+    $("syncLinks").innerHTML = links.map(([t, s, href, ext]) =>
+      `<a class="sync-opt" href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ""}><strong>${t}</strong><span>${s}</span></a>`).join("") +
+      `<button class="sync-opt" type="button" id="copyFeed"><strong>Copy calendar link</strong><span>For any other app that accepts a subscription link</span></button>`;
   }
 
   // ---------- Full table ----------
@@ -121,13 +163,13 @@
     const lvl = state.fullLvl || state.lvl;
     $("fullLevels").innerHTML = LEVELS.map((l) => `<button type="button" data-l="${l}" aria-pressed="${l === lvl}">${l}</button>`).join("");
     $("fullTitle").textContent = `Full timetable · ${lvl} Level`;
-    const head = `<thead><tr><th>Department</th>${T.days.map((d) => `<th>${d.short} ${d.label.split(" ")[0]}<small>${d.label.split(" ")[1]}</small></th>`).join("")}</tr></thead>`;
-    const body = T.levels[lvl].map(([dept, ...slots]) => {
-      const cells = T.days.map((_, d) => slots.map((row, s) => {
+    const head = `<thead><tr><th scope="col">Department</th>${T.days.map((d) => `<th scope="col">${d.short} ${d.label.split(" ")[0]}<small>${d.label.split(" ")[1]}</small></th>`).join("")}</tr></thead>`;
+    const body = T.levels[lvl].map(([dept, ...rows]) => {
+      const tds = T.days.map((_, d) => `<td>${rows.map((row, s) => {
         const c = row.split("|")[d];
         return c ? `<span><i>${T.slots[s].short}</i>${esc(c)}</span>` : "";
-      }).join("")).map((c) => `<td>${c}</td>`).join("");
-      return `<tr class="${lvl === state.lvl && dept === state.dept ? "me" : ""}"><th scope="row">${esc(dept)}</th>${cells}</tr>`;
+      }).join("")}</td>`).join("");
+      return `<tr class="${lvl === state.lvl && dept === state.dept ? "me" : ""}"><th scope="row">${esc(dept)}</th>${tds}</tr>`;
     }).join("");
     $("table").innerHTML = head + `<tbody>${body}</tbody>`;
   }
@@ -136,9 +178,9 @@
   function renderSearch() {
     const raw = $("q").value.trim();
     const out = $("results");
-    if (raw.length < 2) { out.innerHTML = ""; return; }
-    const q = norm(raw);
-    const hits = ALL.filter((p) => norm(p.code).includes(q));
+    if (raw.replace(/\s/g, "").length < 2) { out.innerHTML = ""; return; }
+    const q = C.codeKey(raw);
+    const hits = C.allPapers(T).filter((p) => C.codeKey(p.code).includes(q));
     if (!hits.length) { out.innerHTML = `<p class="empty">No course matches “${esc(raw)}”. Check the code and try again.</p>`; return; }
     const groups = new Map();
     hits.forEach((h) => {
@@ -146,80 +188,98 @@
       if (!groups.has(k)) groups.set(k, { ...h, who: [] });
       groups.get(k).who.push(`${h.lvl}L ${h.dept}`);
     });
+    const have = new Set(mine().papers.map((p) => C.codeKey(p.code)));
     const list = [...groups.values()].sort((a, b) => a.code.localeCompare(b.code) || a.d - b.d || a.s - b.s).slice(0, 40);
     out.innerHTML = `<div class="results">${list.map((g) => {
       const day = T.days[g.d], slot = T.slots[g.s];
-      return `<div class="res"><div class="rc">${esc(g.code)}</div><div><div class="rw">${day.day} ${day.label} · ${slot.label}</div><div class="rd">${esc(g.who.join(", "))}</div></div></div>`;
+      const inList = have.has(C.codeKey(g.code));
+      return `<div class="res"><div class="rc">${esc(g.code)}</div><div><div class="rw">${day.day} ${day.label} · ${slot.label}</div><div class="rd">${esc(g.who.join(", "))}</div></div>
+        <div class="ra">${inList ? '<span class="muted">In your list</span>' : `<button class="btn small" type="button" data-add="${esc(g.code)}">Add to my exams</button>`}</div></div>`;
     }).join("")}</div>`;
   }
 
-  // ---------- Actions ----------
+  // ---------- Extras ----------
+  function addExtra(code) {
+    const hit = C.lookup(T, code);
+    if (!hit) { toast(`“${code}” isn't on this timetable`); return false; }
+    if (mine().papers.some((p) => C.codeKey(p.code) === C.codeKey(hit.code))) { toast(`${hit.code} is already in your timetable`); return false; }
+    state.extras.push(hit.code);
+    persist(); renderMine(); renderSearch();
+    toast(`${hit.code} added to your exams`);
+    return true;
+  }
+
+  // ---------- Misc ----------
   function toast(msg) {
-    const t = $("toast");
-    t.textContent = msg;
-    t.classList.add("show");
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
     clearTimeout(toast.t);
-    toast.t = setTimeout(() => t.classList.remove("show"), 2200);
+    toast.t = setTimeout(() => el.classList.remove("show"), 2600);
   }
-
-  const icsDate = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-  function downloadIcs() {
-    const papers = myPapers();
-    if (!papers.length) { toast("No exams to add"); return; }
-    const stamp = icsDate(new Date());
-    const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//ESTAM//Exam Timetable//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", `X-WR-CALNAME:ESTAM exams ${state.lvl}L`];
-    papers.forEach((p) => {
-      lines.push("BEGIN:VEVENT",
-        `UID:${p.day.date}-${p.slot.id}-${p.code.replace(/\s/g, "")}-${state.lvl}@estam-exams`,
-        `DTSTAMP:${stamp}`, `DTSTART:${icsDate(p.start)}`, `DTEND:${icsDate(p.end)}`,
-        `SUMMARY:${p.code} exam`, `LOCATION:${T.venue}\\, ESTAM Formation University`,
-        `DESCRIPTION:${state.lvl} Level ${state.dept.replace(/,/g, "\\,")} · ${T.title}`,
-        "BEGIN:VALARM", "TRIGGER:-PT12H", "ACTION:DISPLAY", `DESCRIPTION:${p.code} exam tomorrow`, "END:VALARM",
-        "BEGIN:VALARM", "TRIGGER:-PT1H", "ACTION:DISPLAY", `DESCRIPTION:${p.code} exam in 1 hour`, "END:VALARM",
-        "END:VEVENT");
-    });
-    lines.push("END:VCALENDAR");
-    const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `estam-exams-${state.lvl}-${slug(state.dept)}.ics`;
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-    toast("Calendar file downloaded — open it to add your exams");
+  async function copy(text, ok) {
+    try { await navigator.clipboard.writeText(text); toast(ok); }
+    catch (e) { window.prompt("Copy this:", text); }
   }
-
   function shareText() {
-    const lines = [`ESTAM exams — ${state.lvl} Level ${state.dept}`, `Venue: ${T.venue}`, ""];
-    myPapers().forEach((p) => lines.push(`${p.day.short} ${p.day.label}, ${p.slot.label}: ${p.code}`));
+    const lines = [`ESTAM exams: ${state.lvl} Level ${state.dept}`, `Venue: ${T.venue}`, ""];
+    mine().papers.forEach((p) => lines.push(`${p.day.short} ${p.day.label}, ${p.slot.label}: ${p.code}${p.extra ? " (carry-over)" : ""}`));
     return lines.join("\n");
   }
   async function share() {
     const text = shareText();
-    const url = location.href;
     if (navigator.share) {
-      try { await navigator.share({ title: "My ESTAM exam timetable", text, url }); return; } catch (e) { if (e.name === "AbortError") return; }
+      try { await navigator.share({ title: "My ESTAM exam timetable", text, url: location.href }); return; }
+      catch (e) { if (e && e.name === "AbortError") return; }
     }
-    try { await navigator.clipboard.writeText(`${text}\n\n${url}`); toast("Timetable copied — paste it anywhere"); }
-    catch (e) { toast("Could not copy on this browser"); }
+    copy(`${text}\n\n${location.href}`, "Timetable copied. Paste it anywhere.");
   }
 
-  // ---------- Wire up ----------
-  function renderAll() { renderPickers(); renderMine(); renderFull(); persist(); }
+  function renderAll() { renderPickers(); renderMine(); renderFull(); renderSearch(); persist(); }
 
+  // ---------- Events ----------
   $("levels").addEventListener("click", (e) => {
-    const b = e.target.closest("button"); if (!b) return;
-    state.lvl = b.dataset.l; state.dept = (T.levels[state.lvl].find((r) => r[0] === state.dept) || T.levels[state.lvl][0])[0];
-    state.fullLvl = null; renderAll();
+    const b = e.target.closest("button[data-l]"); if (!b) return;
+    state.lvl = b.dataset.l;
+    const row = T.levels[state.lvl].find((r) => r[0] === state.dept);
+    state.dept = (row || T.levels[state.lvl][0])[0];
+    state.fullLvl = null;
+    renderAll();
   });
   $("dept").addEventListener("change", (e) => { state.dept = e.target.value; renderAll(); });
-  $("fullLevels").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; state.fullLvl = b.dataset.l; renderFull(); });
+  $("fullLevels").addEventListener("click", (e) => { const b = e.target.closest("button[data-l]"); if (b) { state.fullLvl = b.dataset.l; renderFull(); } });
   $("q").addEventListener("input", renderSearch);
-  $("ics").addEventListener("click", downloadIcs);
+  $("results").addEventListener("click", (e) => { const b = e.target.closest("button[data-add]"); if (b) addExtra(b.dataset.add); });
+  $("extraForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const v = $("extraInput").value.trim();
+    if (v && addExtra(v)) $("extraInput").value = "";
+  });
+  $("chips").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-remove]"); if (!b) return;
+    state.extras = state.extras.filter((c) => c !== b.dataset.remove);
+    persist(); renderMine(); renderSearch();
+  });
+  $("syncBtn").addEventListener("click", () => {
+    const open = $("sync").hidden;
+    $("sync").hidden = !open;
+    $("syncBtn").setAttribute("aria-expanded", String(open));
+  });
+  $("syncLinks").addEventListener("click", (e) => { if (e.target.closest("#copyFeed")) copy(feedUrl(), "Calendar link copied"); });
   $("share").addEventListener("click", share);
   $("print").addEventListener("click", () => window.print());
 
+  const setOffline = () => { $("offline").hidden = navigator.onLine !== false; };
+  window.addEventListener("online", setOffline);
+  window.addEventListener("offline", setOffline);
+  setOffline();
+
+  $("codes").innerHTML = C.allCodes(T).map((c) => `<option value="${esc(c)}">`).join("");
+
   renderAll();
-  // Refresh past/today styling every minute
-  setInterval(renderMine, 60000);
+  setInterval(renderMine, 60000); // keeps "today", "done" and "past" current
+
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    navigator.serviceWorker.register("/sw.js").catch(() => { /* offline support is optional */ });
+  }
 })();

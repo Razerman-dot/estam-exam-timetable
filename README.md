@@ -1,47 +1,62 @@
 # ESTAM Exam Timetable
 
-A small website for the ESTAM Formation University **First Semester Examination Timetable, 2026/2027 session** (14–22 December 2026, Administrative Building).
+Website for the ESTAM Formation University **First Semester Examination Timetable, 2026/2027 session**.
+Exams run **Monday 14 to Tuesday 22 December 2026**, in three sittings (9–11 AM, 12–2 PM, 2–4 PM), at the **Administrative Building**.
 
-## Features
+## What students can do
 
-- Choose your level and department to see your papers, day by day, with times
-- Live countdown to your next paper and an "in progress" badge during an exam
-- **Add to calendar**: downloads an `.ics` file with reminders 12 hours and 1 hour before each paper
-- Share or copy your timetable (works well for WhatsApp)
-- Printable view of your own timetable
-- Course search: type a code such as `CSC 101` to see when it is written and which departments write it
-- Full timetable grid for each level
-- Your choice is kept in the browser, and the link holds it too (e.g. `?level=300&dept=computer-science-it`), so you can send a classmate a link to their own timetable
-- Dark mode follows the phone's setting
+- Choose their level and department to see every paper, by day, with times
+- See a live countdown to their next paper, an "in progress" badge during exams, and papers marked done afterwards
+- **Sync to calendar**: subscribe in Google Calendar, Apple Calendar or Outlook, or with any app that accepts a calendar link. The calendar updates itself if the timetable changes. Every paper has reminders the evening before and one hour before.
+- Add **carry-over courses** to their list. These also go into their calendar, and any clashes are flagged.
+- Search a course code to see when it's written and which departments write it
+- Share their timetable (WhatsApp-friendly), print it, or send a link that opens straight to their department
+- Use it offline after the first visit, and install it to their home screen
+- See the full timetable grid for each level. Dark mode follows the phone's setting.
 
 ## Project structure
 
 ```
-index.html   page layout
-styles.css   styles (light, dark, print)
-app.js       app logic
-data.js      the timetable: edit this file when the school changes the timetable
-favicon.svg
+index.html            page
+styles.css            styles (light, dark, print)
+app.js                browser logic
+core.js               shared logic: lookups, clash detection, data checks, .ics builder
+data.js               THE TIMETABLE: the only file to edit when the school changes something
+api/calendar.js       calendar feed served at /cal/<level>/<department>.ics
+sw.js                 offline support
+tests/                npm test checks the data against the PDF and tests the calendar feed
+scripts/dev-server.js local preview with working calendar feeds
+timetable-2026-2027-first-semester.pdf   the official source
 ```
 
-It's a static site with no build step and no dependencies.
+There are no dependencies and no build step.
 
-## Editing the timetable
+## Changing the timetable
 
-Open `data.js`. Each department has three strings, one each for the 9–11, 12–2 and 2–4 sittings. Each string holds seven slots separated by `|`, one per exam day (Mon 14, Tue 15, Wed 16, Thu 17, Fri 18, Mon 21, Tue 22 Dec). Leave a slot empty when there is no paper.
+1. Edit `data.js`. Each department has three strings (9–11, 12–2, 2–4), and each string has seven slots separated by `|`, one per exam day: Mon 14, Tue 15, Wed 16, Thu 17, Fri 18, Mon 21, Tue 22. Leave a slot empty when there's no paper.
+2. Set `updated` to today's date and add 1 to `version`. Subscribed calendars use `version` to replace old events with the new ones.
+3. Run `npm test`. If you moved a paper on purpose, update the spot check in `tests/timetable.test.js` too.
+4. Push. Vercel redeploys within about a minute, and subscribed calendars pick up the change on their next refresh (Google can take a few hours).
+
+The site checks the data every time it loads. If a row has the wrong number of slots, or a code is badly formed, it shows a red notice instead of quietly displaying wrong days.
+
+## Known issue in the official PDF
+
+**ACC 303** (300 Level) is scheduled for **Thursday 17 Dec, 2–4 PM** for Accounting but **Friday 18 Dec, 2–4 PM** for Business Administration. The site shows both exactly as printed and flags the paper so students can confirm with the exams office.
 
 ## Run locally
 
-Open `index.html` in a browser, or serve the folder:
+```
+npm start        # http://localhost:3000, with working calendar feeds
+npm test
+```
 
-```
-npx serve .
-```
+Add `?now=2026-12-15T10:00%2B01:00` to the URL to preview the page as it will look at that moment.
 
 ## Deploy on Vercel
 
 1. Go to [vercel.com/new](https://vercel.com/new) and import this repository.
-2. Framework preset: **Other**. Leave build command and output directory empty.
+2. Framework preset: **Other**. Leave the build command and output directory empty.
 3. Click **Deploy**.
 
-Each push to `main` redeploys the site automatically.
+Every push to `main` redeploys. `vercel.json` sets the calendar URLs, security headers and caching.
