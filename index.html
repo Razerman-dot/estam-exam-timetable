@@ -15,6 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
+  <script src="/theme.js"></script>
 </head>
 <body>
   <a class="skip" href="#mine">Skip to your exams</a>
@@ -24,6 +25,12 @@
         <span class="mark" aria-hidden="true">E</span>
         <div><strong>ESTAM Formation University</strong><span>Examinations</span></div>
       </div>
+      <button class="theme" id="themeBtn" type="button" aria-label="Theme: Auto. Click to change.">
+        <svg class="ti-auto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>
+        <svg class="ti-light off" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>
+        <svg class="ti-dark off" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/></svg>
+        <span class="tl">Auto</span>
+      </button>
       <nav class="nav" aria-label="Sections">
         <a href="#mine">My exams</a>
         <a href="#search">Find a course</a>
@@ -84,15 +91,16 @@
         <div class="sync" id="sync" hidden>
           <h3>Add your exams to your calendar</h3>
           <p class="sub">Subscribing keeps your calendar in sync. If the school moves a paper, it updates on its own. Each exam comes with reminders the evening before and one hour before.</p>
+          <div class="sync-tips" id="syncTips"></div>
           <div class="sync-grid" id="syncLinks"></div>
           <details class="howto">
-            <summary>Other calendar apps, or the button didn't work?</summary>
+            <summary>A button didn't work? Add it by hand</summary>
             <ol>
-              <li>Copy your calendar link with the button above.</li>
-              <li><strong>Google Calendar (computer):</strong> Other calendars → + → From URL → paste → Add calendar. On Android it then appears in the Google Calendar app.</li>
-              <li><strong>iPhone:</strong> Settings → Calendar → Accounts → Add Account → Other → Add Subscribed Calendar → paste.</li>
-              <li><strong>Outlook:</strong> Add calendar → Subscribe from web → paste.</li>
-              <li>Google can take a few hours to pick up changes. Apple and Outlook usually check every hour or so.</li>
+              <li>Tap <b>Copy calendar link</b> above.</li>
+              <li><strong>Google Calendar</strong> (in a browser, not the app): open <b>calendar.google.com</b> → <b>Other calendars +</b> → <b>From URL</b> → paste → <b>Add calendar</b>. On a phone, use Chrome's <b>⋮ → Desktop site</b>. Then turn on <b>Sync</b> for it in the Android app's Settings.</li>
+              <li><strong>iPhone:</strong> Settings → Calendar → Accounts → Add Account → Other → <b>Add Subscribed Calendar</b> → paste.</li>
+              <li><strong>Outlook:</strong> Add calendar → <b>Subscribe from web</b> → paste.</li>
+              <li>Google checks for timetable changes every few hours. Apple and Outlook check about every hour.</li>
             </ol>
           </details>
         </div>

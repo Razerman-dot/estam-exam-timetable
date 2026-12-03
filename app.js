@@ -142,20 +142,51 @@
     const base = `${location.origin}/cal/${state.lvl}/${C.slug(state.dept)}.ics`;
     return state.extras.length ? `${base}?extra=${encodeURIComponent(extraParam())}` : base;
   }
+  // Which device/browser? Calendar links behave differently on each.
+  const UA = navigator.userAgent || "";
+  const DEV = {
+    ios: /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1),
+    android: /Android/.test(UA),
+    inApp: /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Snapchat|TikTok|musical_ly|Line\/|Twitter|LinkedInApp|; wv\)/.test(UA)
+  };
+  DEV.mac = /Macintosh/.test(UA) && !DEV.ios;
+  DEV.apple = DEV.ios || DEV.mac;
+
   function renderSync() {
-    if (!online) { $("syncLinks").innerHTML = '<p class="sub">Calendar sync works once the site is online.</p>'; return; }
+    if (!online) { $("syncLinks").innerHTML = '<p class="sub">Calendar sync works once the site is online.</p>'; $("syncTips").innerHTML = ""; return; }
     const https = feedUrl();
     const webcal = https.replace(/^https?:/, "webcal:");
     const name = `ESTAM exams - ${state.lvl}L ${state.dept}`;
-    const links = [
-      ["Google Calendar", "Android, or Gmail on any device", `https://calendar.google.com/calendar/render?cid=${encodeURIComponent(webcal)}`, true],
-      ["Apple Calendar", "iPhone, iPad, Mac", webcal, false],
-      ["Outlook", "Outlook.com, Hotmail, Microsoft 365", `https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(https)}&name=${encodeURIComponent(name)}`, true],
-      ["Download .ics file", "One-time import, won't update", `${https}${https.includes("?") ? "&" : "?"}download=1`, false]
-    ];
-    $("syncLinks").innerHTML = links.map(([t, s, href, ext]) =>
-      `<a class="sync-opt" href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ""}><strong>${t}</strong><span>${s}</span></a>`).join("") +
-      `<button class="sync-opt" type="button" id="copyFeed"><strong>Copy calendar link</strong><span>For any other app that accepts a subscription link</span></button>`;
+    const opt = {
+      google: ["Google Calendar", DEV.android ? "Adds to your Google account, then shows in the app" : "Gmail / Android users", `https://calendar.google.com/calendar/u/0/r?cid=${encodeURIComponent(webcal)}`, true],
+      apple: ["Apple Calendar", DEV.apple ? "This iPhone, iPad or Mac" : "Only works on iPhone, iPad or Mac", webcal, false],
+      outlook: ["Outlook", "Outlook.com, Hotmail, Microsoft 365", `https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(https)}&name=${encodeURIComponent(name)}`, true],
+      file: ["Download .ics file", "One-time import into any calendar, won't update", `${https}${https.includes("?") ? "&" : "?"}download=1`, false]
+    };
+    // Best option first for this device; hide the one that cannot work here.
+    const order = DEV.apple ? ["apple", "google", "outlook", "file"]
+      : DEV.android ? ["google", "outlook", "file"]
+      : ["google", "outlook", "file", "apple"];
+    $("syncLinks").innerHTML = order.map((k) => {
+      const [t, sub, href, ext] = opt[k];
+      return `<a class="sync-opt" data-k="${k}" href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ""}><strong>${t}</strong><span>${sub}</span></a>`;
+    }).join("") + `<button class="sync-opt" type="button" id="copyFeed"><strong>Copy calendar link</strong><span>For any other app that accepts a subscription link</span></button>`;
+
+    const tips = [];
+    if (DEV.inApp) {
+      tips.push(`<div class="tip bad"><strong>Open this page in ${DEV.apple ? "Safari" : "Chrome"} first.</strong> You're in an app's built-in browser (like WhatsApp or Instagram), which blocks calendar links. Tap the <b>⋮</b> or <b>…</b> menu and choose <b>Open in ${DEV.apple ? "Safari" : "Chrome"}</b>, or <button type="button" class="linkbtn" id="copyPage">copy this page's link</button> and paste it in your browser.</div>`);
+    }
+    if (DEV.android) {
+      tips.push(`<div class="tip"><strong>Android: after tapping Google Calendar</strong>
+        <ol><li>A page asks <b>“Add calendar?”</b>: tap <b>Add</b>. If the Google Calendar <i>app</i> opens instead and nothing happens, go back, press and hold the button, choose <b>Open in new tab</b>, and tap <b>Add</b>.</li>
+        <li>Open the Google Calendar app → <b>☰ menu → Settings</b> → tap <b>${esc(name)}</b> → turn <b>Sync</b> on. Android hides new calendars until you do this.</li>
+        <li>Exams can take a few minutes to appear.</li></ol></div>`);
+    } else if (DEV.ios) {
+      tips.push(`<div class="tip"><strong>iPhone:</strong> tap <b>Apple Calendar</b>, then <b>Subscribe</b>, then <b>Add</b>. If you use the Google Calendar app instead, add it with Google Calendar, then visit <b>calendar.google.com/calendar/syncselect</b> in Safari and tick <b>${esc(name)}</b>.</div>`);
+    } else {
+      tips.push(`<div class="tip"><strong>Tip:</strong> after adding with Google Calendar here, the exams also appear on your Android phone. If they don't, open the Google Calendar app → <b>Settings</b> → <b>${esc(name)}</b> → turn <b>Sync</b> on.</div>`);
+    }
+    $("syncTips").innerHTML = tips.join("");
   }
 
   // ---------- Full table ----------
@@ -266,6 +297,7 @@
     $("syncBtn").setAttribute("aria-expanded", String(open));
   });
   $("syncLinks").addEventListener("click", (e) => { if (e.target.closest("#copyFeed")) copy(feedUrl(), "Calendar link copied"); });
+  $("syncTips").addEventListener("click", (e) => { if (e.target.closest("#copyPage")) copy(location.href, "Page link copied. Paste it in your browser."); });
   $("share").addEventListener("click", share);
   $("print").addEventListener("click", () => window.print());
 

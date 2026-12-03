@@ -14,7 +14,8 @@ Exams run **Monday 14 to Tuesday 22 December 2026**, in three sittings (9–11 A
 - Search a course code to see when it's written and which departments write it
 - Share their timetable (WhatsApp-friendly), print it, or send a link that opens straight to their department
 - Use it offline after the first visit, and install it to their home screen
-- See the full timetable grid for each level. Dark mode follows the phone's setting.
+- See the full timetable grid for each level
+- Switch between light, dark and auto (follows the device) with the button in the header. The choice is remembered.
 
 ## Project structure
 

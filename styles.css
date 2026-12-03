@@ -12,11 +12,30 @@
   --hi: #eef2ff;
   --warn: #fff4d6;
   --warn-ink: #6b4b00;
+  --link: #1d3a8a;
+  color-scheme: light;
   --radius: 14px;
   --font: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
+/* Theme: "auto" follows the phone/computer setting; the toggle sets data-theme="light" or "dark" on <html>. */
+:root[data-theme="dark"] {
+  --bg: #0f1218;
+  --panel: #181c25;
+  --ink: #eef0f5;
+  --mute: #a3a8b8;
+  --rule: #2c3240;
+  --blue: #3c5fd0;
+  --red: #ff6b5e;
+  --red-soft: #3a1c1b;
+  --done: #6b7080;
+  --hi: #1d2640;
+  --warn: #3a3014;
+  --warn-ink: #f3d68a;
+  --link: #9fb4ff;
+  color-scheme: dark;
+}
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #0f1218;
     --panel: #181c25;
     --ink: #eef0f5;
@@ -29,6 +48,8 @@
     --hi: #1d2640;
     --warn: #3a3014;
     --warn-ink: #f3d68a;
+    --link: #9fb4ff;
+    color-scheme: dark;
   }
 }
 
@@ -133,8 +154,7 @@ tbody th { font-weight: 700; min-width: 170px; }
 td span { display: block; white-space: nowrap; line-height: 1.5; }
 td i { font-style: normal; color: var(--mute); font-size: 12px; margin-right: 5px; display: inline-block; min-width: 30px; }
 tr.me { background: var(--hi); }
-tr.me th { color: var(--blue); }
-@media (prefers-color-scheme: dark) { tr.me th { color: #9fb4ff; } }
+tr.me th { color: var(--link); }
 
 .foot { margin-top: 64px; padding: 28px 0 40px; border-top: 1px solid var(--rule); }
 .foot p { margin: 0 0 8px; max-width: 75ch; }
@@ -206,8 +226,7 @@ tr.me th { color: var(--blue); }
 .chips button { width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: var(--ink); font-size: 20px; cursor: pointer; }
 .chips button:hover { background: var(--red-soft); color: var(--red); }
 .btn.small { min-height: 40px; font-size: 14px; padding: 0 12px; }
-a { color: var(--blue); }
-@media (prefers-color-scheme: dark) { a { color: #9fb4ff; } }
+a { color: var(--link); }
 .top a, .sync-opt { color: inherit; }
 
 /* Very narrow phones (320–360px) */
@@ -218,3 +237,30 @@ a { color: var(--blue); }
   .seg button { padding: 0 8px; font-size: 15px; }
   .next-card { padding: 16px; }
 }
+
+/* Theme toggle */
+.top-right { display: flex; align-items: center; gap: 6px; }
+.theme { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border: 1px solid rgba(255,255,255,.35); border-radius: 99px; background: transparent; color: inherit; font: 600 14px var(--font); cursor: pointer; white-space: nowrap; }
+.theme:hover { background: rgba(255,255,255,.14); }
+.theme svg { width: 18px; height: 18px; flex: none; }
+.theme svg.off { display: none; }
+.nav { margin-left: auto; }
+.theme { order: 3; }
+.nav { order: 2; }
+body { transition: background-color .2s ease, color .2s ease; }
+@media (prefers-reduced-motion: reduce) { body { transition: none; } }
+@media (max-width: 720px) { .theme { order: 2; margin-left: auto; padding: 0 12px; } .nav { order: 3; flex-basis: 100%; margin-left: 0; } }
+@media (max-width: 480px) {
+  .theme { width: 44px; height: 44px; padding: 0; justify-content: center; }
+  .theme .tl { display: none; }
+  .brand strong { font-size: 14px; line-height: 1.25; }
+  .brand { flex: 1 1 0; }
+}
+
+/* Sync tips */
+.sync-tips { display: grid; gap: 10px; margin-top: 12px; }
+.tip { background: var(--panel); border-left: 4px solid var(--blue); border-radius: 8px; padding: 12px 14px; font-size: 15px; }
+.tip.bad { border-left-color: var(--red); background: var(--red-soft); }
+.tip ol { margin: 6px 0 0; padding-left: 20px; }
+.tip li { margin-bottom: 4px; }
+.linkbtn { background: none; border: 0; padding: 0; font: inherit; color: var(--link); text-decoration: underline; cursor: pointer; }
