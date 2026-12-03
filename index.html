@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ESTAM Exam Timetable · First Semester 2026/2027</title>
+  <meta name="description" content="Find your first semester 2026/2027 exam timetable at ESTAM Formation University. Pick your level and department to see every paper, date and time.">
+  <meta name="theme-color" content="#1d3a8a">
+  <meta property="og:title" content="ESTAM Exam Timetable · First Semester 2026/2027">
+  <meta property="og:description" content="Exams run 14–22 December 2026 at the Administrative Building. Pick your level and department to see your papers.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-in">
+      <div class="brand">
+        <span class="mark" aria-hidden="true">E</span>
+        <div><strong>ESTAM Formation University</strong><span>Examinations</span></div>
+      </div>
+      <nav class="nav" aria-label="Sections">
+        <a href="#mine">My exams</a>
+        <a href="#search">Find a course</a>
+        <a href="#full">Full timetable</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <p class="kick">2026/2027 Academic Session</p>
+        <h1>First semester exam timetable</h1>
+        <div class="facts">
+          <div><span>Dates</span><strong>14 – 22 December 2026</strong></div>
+          <div><span>Sittings</span><strong>9–11 AM · 12–2 PM · 2–4 PM</strong></div>
+          <div><span>Venue</span><strong>Administrative Building</strong></div>
+        </div>
+
+        <div class="pick" id="pick">
+          <div>
+            <span class="lab" id="lvlLab">Your level</span>
+            <div class="seg" role="group" aria-labelledby="lvlLab" id="levels"></div>
+          </div>
+          <div>
+            <label class="lab" for="dept">Your department</label>
+            <select id="dept"></select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap" id="mine">
+      <div class="next" id="next" aria-live="polite"></div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 id="myTitle">Your exams</h2>
+            <p class="sub" id="mySub"></p>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="ics" type="button">Add to calendar</button>
+            <button class="btn" id="share" type="button">Share</button>
+            <button class="btn" id="print" type="button">Print</button>
+          </div>
+        </div>
+        <ol class="days" id="myList"></ol>
+      </div>
+    </section>
+
+    <section class="wrap block" id="search">
+      <h2>Find a course</h2>
+      <p class="sub">Type a course code to see when and for which departments it is written.</p>
+      <div class="searchbox">
+        <label class="sr" for="q">Course code</label>
+        <input id="q" type="search" inputmode="text" autocomplete="off" placeholder="e.g. CSC 101, GNS 212, FIN 301">
+      </div>
+      <div id="results" aria-live="polite"></div>
+    </section>
+
+    <section class="wrap block" id="full">
+      <div class="full-head">
+        <div>
+          <h2 id="fullTitle">Full timetable</h2>
+          <p class="sub">Every department at the selected level. Your department is highlighted.</p>
+        </div>
+        <div class="seg small" role="group" aria-label="Level for full timetable" id="fullLevels"></div>
+      </div>
+      <div class="table-scroll"><table id="table"></table></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p><strong>All examinations hold at the Administrative Building.</strong> Arrive early with your student ID and examination card.</p>
+      <p class="muted">Copied from the official First Semester Examination Timetable, 2026/2027 session. If anything here differs from the notice posted by the school, the official notice wins. Times are West Africa Time (WAT).</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
