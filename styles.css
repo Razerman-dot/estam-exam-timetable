@@ -68,7 +68,7 @@ h1, h2, h3 { line-height: 1.1; text-wrap: balance; }
 .brand { display: flex; align-items: center; gap: 10px; }
 .brand strong { display: block; font-size: 15px; }
 .brand div span { display: block; font-size: 13px; opacity: .8; }
-.mark { width: 34px; height: 34px; border-radius: 9px; background: var(--red); display: grid; place-items: center; font-weight: 800; font-size: 19px; }
+.logo { width: 44px; height: 44px; flex: none; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,.9); display: block; }
 .nav { display: flex; gap: 4px; overflow-x: auto; }
 .nav a { color: inherit; text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 12px; border-radius: 8px; white-space: nowrap; }
 .nav a:hover, .nav a:focus-visible { background: rgba(255,255,255,.14); }
@@ -186,8 +186,10 @@ tr.me th { color: var(--link); }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .toast { transition: none; } }
 
 @media print {
+  .top { display: flex !important; background: #fff !important; color: #000 !important; position: static; }
+  .top .nav, .top .theme { display: none !important; }
   .sync, .extras, .banner, .skip, .foot #warnings { display: none !important; }
-  .top, .nav, .pick, .actions, #search, #full, .toast, .next { display: none !important; }
+  .nav, .pick, .actions, #search, #full, .toast, .next { display: none !important; }
   body { background: #fff; color: #000; }
   .card { padding: 0; }
   .hero { padding-top: 0; }
