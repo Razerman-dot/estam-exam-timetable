@@ -104,31 +104,47 @@
 
   // ---------- Next paper / countdown ----------
   // The ticking numbers are not announced; only the paper changes are (see #announce).
+  // The ticket is built only when what it shows changes (a different paper, or the paper
+  // starting/ending). Each second only the numbers are updated, so the card doesn't flash
+  // or replay its entrance animation.
   let tick = null;
+  let shownKey = "";
   function startCountdown(papers) {
     clearInterval(tick);
     const box = $("next");
+    const set = (sel, v) => { const el = box.querySelector(sel); if (el && el.textContent !== String(v)) el.textContent = v; };
     const draw = () => {
       const t = now();
       const live = papers.find((p) => p.start <= t && t < p.end);
       const next = papers.find((p) => p.start > t);
-      let say = "";
+      let key = "", html = "", say = "";
       if (live) {
-        const mins = Math.max(1, Math.ceil((live.end - t) / 60000));
-        box.innerHTML = `<div class="next-card live"><div><p class="lbl">Happening now</p><div class="code">${esc(live.code)}</div><p class="when">${live.slot.label} · ends in ${mins} min · ${T.venue}</p></div>${next ? `<p class="after">After this: <strong>${esc(next.code)}</strong>, ${when(next)}</p>` : ""}</div>`;
+        key = `live|${live.code}|${live.start.getTime()}|${next ? next.code : ""}`;
+        html = `<div class="next-card live"><div><p class="lbl">Happening now</p><div class="code">${esc(live.code)}</div><p class="when">${live.slot.label} · ends in <span data-c="left"></span> min · ${T.venue}</p></div>${next ? `<p class="after">After this: <strong>${esc(next.code)}</strong>, ${when(next)}</p>` : ""}</div>`;
         say = `${live.code} is in progress.`;
       } else if (next) {
-        const ms = next.start - t;
-        const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60;
         const first = papers.indexOf(next) === 0;
-        box.innerHTML = `<div class="next-card"><div><p class="lbl">${first ? "Your first paper" : "Next paper"}</p><div class="code">${esc(next.code)}</div><p class="when">${when(next)} · ${T.venue}</p></div>
-          <div class="count" aria-hidden="true"><div><b>${d}</b><span>days</span></div><div><b>${h}</b><span>hrs</span></div><div><b>${m}</b><span>min</span></div><div><b>${s}</b><span>sec</span></div></div></div>`;
+        key = `next|${next.code}|${next.start.getTime()}|${first}`;
+        html = `<div class="next-card"><div><p class="lbl">${first ? "Your first paper" : "Next paper"}</p><div class="code">${esc(next.code)}</div><p class="when">${when(next)} · ${T.venue}</p></div>
+          <div class="count" aria-hidden="true"><div><b data-c="d"></b><span>days</span></div><div><b data-c="h"></b><span>hrs</span></div><div><b data-c="m"></b><span>min</span></div><div><b data-c="s"></b><span>sec</span></div></div></div>`;
         say = `${first ? "Your first paper" : "Next paper"}: ${next.code}, ${when(next)}.`;
       } else if (papers.length) {
-        box.innerHTML = `<div class="next-card over"><div><p class="lbl">All done</p><p class="when">All ${papers.length} of your papers this semester are finished. Well done.</p></div></div>`;
+        key = `over|${papers.length}`;
+        html = `<div class="next-card over"><div><p class="lbl">All done</p><p class="when">All ${papers.length} of your papers this semester are finished. Well done.</p></div></div>`;
         say = "All your papers are finished.";
-      } else {
-        box.innerHTML = "";
+      }
+      if (key !== shownKey || !box.firstElementChild !== !html) {
+        box.innerHTML = html;
+        shownKey = key;
+      }
+      if (live) {
+        set('[data-c="left"]', Math.max(1, Math.ceil((live.end - t) / 60000)));
+      } else if (next) {
+        const ms = next.start - t;
+        set('[data-c="d"]', Math.floor(ms / 864e5));
+        set('[data-c="h"]', Math.floor(ms / 36e5) % 24);
+        set('[data-c="m"]', Math.floor(ms / 6e4) % 60);
+        set('[data-c="s"]', Math.floor(ms / 1e3) % 60);
       }
       if ($("announce").textContent !== say) $("announce").textContent = say;
     };
