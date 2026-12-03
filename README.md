@@ -1,6 +1,8 @@
 # ESTAM Exam Timetable
 
 Website for the ESTAM Formation University **First Semester Examination Timetable, 2026/2027 session**.
+**Live site:** https://estam-exam-timetable.vercel.app
+
 Exams run **Monday 14 to Tuesday 22 December 2026**, in three sittings (9–11 AM, 12–2 PM, 2–4 PM), at the **Administrative Building**.
 
 ## What students can do
