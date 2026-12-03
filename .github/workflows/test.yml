@@ -1,0 +1,27 @@
+name: Check timetable
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: npm test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check scripts parse
+        run: for f in app.js core.js data.js sw.js api/calendar.js scripts/dev-server.js; do node --check "$f"; done
+      - name: Check vercel.json is valid JSON
+        run: node -e "JSON.parse(require('fs').readFileSync('vercel.json','utf8'))"
+      - name: Run tests
+        run: npm test

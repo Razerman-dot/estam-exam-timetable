@@ -44,6 +44,16 @@ The site checks the data every time it loads. If a row has the wrong number of s
 
 **ACC 303** (300 Level) is scheduled for **Thursday 17 Dec, 2–4 PM** for Accounting but **Friday 18 Dec, 2–4 PM** for Business Administration. The site shows both exactly as printed and flags the paper so students can confirm with the exams office.
 
+## Safety checks on GitHub
+
+`.github/workflows/test.yml` runs the tests on every push and pull request to `main`. To stop a broken timetable from going live:
+
+1. On GitHub, open **Settings → Branches → Add branch ruleset** (or **Add rule**) for `main`.
+2. Turn on **Require a pull request before merging** and **Require status checks to pass**, then add the **npm test** check.
+3. Make changes on a branch and open a pull request. It can only be merged once the check is green. Vercel builds a preview link for each pull request, so you can look at it before merging.
+
+Turn on two-factor sign-in for both your GitHub and Vercel accounts.
+
 ## Run locally
 
 ```
