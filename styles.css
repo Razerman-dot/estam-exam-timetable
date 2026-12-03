@@ -158,8 +158,9 @@ tr.me th { color: var(--blue); }
   .next-card { grid-template-columns: 1fr; }
   .res { grid-template-columns: 1fr; gap: 4px; }
   .brand div span { display: none; }
-  .actions { width: 100%; }
-  .actions .btn { flex: 1; padding: 0 10px; }
+  .actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .actions .btn { width: 100%; padding: 0 10px; white-space: normal; }
+  .actions .btn.primary { grid-column: 1 / -1; }
   .nav a { padding: 8px; font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .toast { transition: none; } }
@@ -208,3 +209,12 @@ tr.me th { color: var(--blue); }
 a { color: var(--blue); }
 @media (prefers-color-scheme: dark) { a { color: #9fb4ff; } }
 .top a, .sync-opt { color: inherit; }
+
+/* Very narrow phones (320–360px) */
+@media (max-width: 360px) {
+  .count { gap: 6px; }
+  .count div { flex: 1; min-width: 0; padding: 6px 4px; }
+  .count b { font-size: 22px; }
+  .seg button { padding: 0 8px; font-size: 15px; }
+  .next-card { padding: 16px; }
+}
