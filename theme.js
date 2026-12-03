@@ -14,7 +14,7 @@
   function apply(mode) {
     if (mode === "auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", mode);
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", isDark(mode) ? "#0f1218" : "#1d3a8a");
+    if (meta) meta.setAttribute("content", isDark(mode) ? "#07071f" : "#0d0d52");
     var btn = document.getElementById("themeBtn");
     if (btn) {
       var label = { auto: "Auto", light: "Light", dark: "Dark" }[mode];

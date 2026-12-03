@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ESTAM Exam Timetable · First Semester 2026/2027</title>
   <meta name="description" content="ESTAM Formation University first semester 2026/2027 exams, 14–22 December 2026. Pick your level and department to see your papers, sync them to your calendar and get reminders.">
-  <meta name="theme-color" content="#1d3a8a">
+  <meta name="theme-color" content="#0d0d52">
   <meta property="og:title" content="ESTAM Exam Timetable · First Semester 2026/2027">
   <meta property="og:image" content="/icon-512.png">
   <meta property="og:description" content="Exams run 14–22 December 2026 at the Administrative Building. Find your papers and add them to your calendar.">
@@ -46,32 +46,44 @@
 
   <main>
     <section class="hero">
-      <div class="wrap">
-        <p class="kick">2026/2027 Academic Session</p>
-        <h1>First semester exam timetable</h1>
-        <div class="facts">
-          <div><span>Dates</span><strong>14 – 22 December 2026</strong></div>
-          <div><span>Sittings</span><strong>9–11 AM · 12–2 PM · 2–4 PM</strong></div>
-          <div><span>Venue</span><strong>Administrative Building</strong></div>
-          <div><span>Last updated</span><strong id="updated">3 December 2026</strong></div>
+      <div class="wrap hero-in">
+        <div class="hero-text">
+          <p class="kick"><span class="dot" aria-hidden="true"></span>2026/2027 Academic Session</p>
+          <h1>First semester <span class="pen">exam timetable<svg class="pen-line" viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path d="M3 12 C 60 4, 120 15, 180 8 S 270 6, 297 10"/></svg></span></h1>
+          <div class="facts">
+            <div><span>Dates</span><strong>14 – 22 Dec 2026</strong></div>
+            <div><span>Sittings</span><strong>9–11 · 12–2 · 2–4</strong></div>
+            <div><span>Venue</span><strong>Administrative Building</strong></div>
+            <div><span>Last updated</span><strong id="updated">3 December 2026</strong></div>
+          </div>
         </div>
-
-        <noscript>
-          <p class="noscript">This page needs JavaScript to show your timetable. You can still <a href="/timetable-2026-2027-first-semester.pdf">open the official PDF timetable</a>.</p>
-        </noscript>
-
-        <div class="pick" id="pick">
-          <div>
-            <span class="lab" id="lvlLab">Your level</span>
-            <div class="seg" role="group" aria-labelledby="lvlLab" id="levels"></div>
-          </div>
-          <div>
-            <label class="lab" for="dept">Your department</label>
-            <select id="dept"></select>
-          </div>
+        <div class="seal" aria-hidden="true">
+          <svg class="seal-ring" viewBox="0 0 220 220">
+            <defs><path id="ringPath" d="M110,110 m-96,0 a96,96 0 1,1 192,0 a96,96 0 1,1 -192,0"/></defs>
+            <circle cx="110" cy="110" r="106" class="ring-o"/>
+            <circle cx="110" cy="110" r="84" class="ring-i"/>
+            <text><textPath href="#ringPath" textLength="598" lengthAdjust="spacing">FIRST SEMESTER EXAMS ✦ 2026/2027 ✦ ESTAM ✦ BENIN REPUBLIC ✦</textPath></text>
+          </svg>
+          <img src="/seal.png" width="160" height="160" alt="">
         </div>
       </div>
     </section>
+
+    <div class="wrap">
+      <noscript>
+        <p class="noscript">This page needs JavaScript to show your timetable. You can still <a href="/timetable-2026-2027-first-semester.pdf">open the official PDF timetable</a>.</p>
+      </noscript>
+      <div class="pick" id="pick">
+        <div>
+          <span class="lab" id="lvlLab">Your level</span>
+          <div class="seg" role="group" aria-labelledby="lvlLab" id="levels"></div>
+        </div>
+        <div>
+          <label class="lab" for="dept">Your department</label>
+          <select id="dept"></select>
+        </div>
+      </div>
+    </div>
 
     <section class="wrap" id="mine" tabindex="-1">
       <div class="next" id="next"></div>
@@ -126,7 +138,7 @@
     </section>
 
     <section class="wrap block" id="search">
-      <h2>Find a course</h2>
+      <h2 class="mark">Find a course</h2>
       <p class="sub">Type a course code to see when it's written and which departments write it.</p>
       <div class="searchbox">
         <label class="sr" for="q">Course code</label>
@@ -138,7 +150,7 @@
     <section class="wrap block" id="full">
       <div class="full-head">
         <div>
-          <h2 id="fullTitle">Full timetable</h2>
+          <h2 id="fullTitle" class="mark">Full timetable</h2>
           <p class="sub">Every department at the selected level. Your department is highlighted.</p>
         </div>
         <div class="seg small" role="group" aria-label="Level for full timetable" id="fullLevels"></div>
@@ -148,10 +160,14 @@
   </main>
 
   <footer class="foot">
-    <div class="wrap">
-      <p><strong>All examinations hold at the Administrative Building.</strong> Arrive early with your student ID and examination card.</p>
-      <p class="muted">Taken from the official First Semester Examination Timetable, 2026/2027 session (<a href="/timetable-2026-2027-first-semester.pdf">view the PDF</a>). If anything here differs from the notice posted by the school, the official notice wins. Times are West Africa Time (WAT).</p>
-      <p class="muted" id="warnings"></p>
+    <div class="wrap foot-in">
+      <img class="foot-seal" src="/seal.png" width="72" height="72" alt="">
+      <div>
+        <p class="foot-lead">All examinations hold at the Administrative Building.</p>
+        <p>Arrive early with your student ID and examination card. Good luck!</p>
+        <p class="muted">Taken from the official First Semester Examination Timetable, 2026/2027 session (<a href="/timetable-2026-2027-first-semester.pdf">view the PDF</a>). If anything here differs from the notice posted by the school, the official notice wins. Times are West Africa Time (WAT).</p>
+        <p class="muted" id="warnings"></p>
+      </div>
     </div>
   </footer>
 
