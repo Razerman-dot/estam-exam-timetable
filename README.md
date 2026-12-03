@@ -20,9 +20,13 @@ Exams run **Monday 14 to Tuesday 22 December 2026**, in three sittings (9–11 A
 ## Project structure
 
 ```
-index.html            page
+index.html            welcome page (/)
+timetable.html        the timetable (/timetable)
+landing.js            welcome page logic: quick picker, countdown
+redirect.js           sends old /?level=… links to /timetable
+theme.js              light / dark / auto switch
 styles.css            styles (light, dark, print)
-app.js                browser logic
+app.js                timetable page logic
 core.js               shared logic: lookups, clash detection, data checks, .ics builder
 data.js               THE TIMETABLE: the only file to edit when the school changes something
 api/calendar.js       calendar feed served at /cal/<level>/<department>.ics

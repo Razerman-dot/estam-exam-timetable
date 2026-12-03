@@ -28,9 +28,9 @@ const TIMETABLE = {
   ],
 
   slots: [
-    { id: "am",  label: "9:00 – 11:00 AM", short: "9–11", start: "09:00", end: "11:00" },
-    { id: "mid", label: "12:00 – 2:00 PM", short: "12–2", start: "12:00", end: "14:00" },
-    { id: "pm",  label: "2:00 – 4:00 PM",  short: "2–4",  start: "14:00", end: "16:00" }
+    { id: "am",  label: "9:00 – 11:00 AM", short: "9–11 AM", start: "09:00", end: "11:00" },
+    { id: "mid", label: "12:00 – 2:00 PM", short: "12–2 PM", start: "12:00", end: "14:00" },
+    { id: "pm",  label: "2:00 – 4:00 PM",  short: "2–4 PM",  start: "14:00", end: "16:00" }
   ],
 
   levels: (() => {

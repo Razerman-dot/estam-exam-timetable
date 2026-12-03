@@ -14,7 +14,10 @@ http.createServer((req, res) => {
   vercelHeaders.forEach(({ key, value }) => res.setHeader(key, value));
   const { pathname } = new URL(req.url, "http://localhost");
   if (pathname.startsWith("/cal/") || pathname.startsWith("/api/calendar")) return calendar(req, res);
-  const file = path.join(root, pathname === "/" ? "index.html" : decodeURIComponent(pathname));
+  // Mimic Vercel cleanUrls: /timetable -> timetable.html
+  let rel = pathname === "/" ? "index.html" : decodeURIComponent(pathname);
+  if (!path.extname(rel) && fs.existsSync(path.join(root, rel + ".html"))) rel += ".html";
+  const file = path.join(root, rel);
   if (!file.startsWith(root) || /[\\/](\.git|node_modules|tests|scripts|api)[\\/]/.test(file)) { res.statusCode = 404; return res.end("Not found"); }
   fs.readFile(file, (err, data) => {
     if (err) { res.statusCode = 404; return res.end("Not found"); }

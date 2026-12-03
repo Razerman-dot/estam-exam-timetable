@@ -1,7 +1,7 @@
 // Offline support. Pages and data load from the network first, so students always get
 // the newest timetable when they're online. The saved copy is only used when they're offline.
-const CACHE = "estam-exams-v6";
-const CORE = ["/", "/styles.css", "/app.js", "/theme.js", "/core.js", "/data.js", "/logo.png", "/seal.png", "/manifest.webmanifest", "/icon-192.png"];
+const CACHE = "estam-exams-v7";
+const CORE = ["/", "/timetable", "/landing.js", "/redirect.js", "/styles.css", "/app.js", "/theme.js", "/core.js", "/data.js", "/logo.png", "/seal.png", "/manifest.webmanifest", "/icon-192.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -39,10 +39,12 @@ self.addEventListener("fetch", (e) => {
     fetch(req).then((res) => {
       if (res.ok && !res.redirected) {
         const copy = res.clone();
-        const key = req.mode === "navigate" ? "/" : req;
+        const key = req.mode === "navigate" ? url.pathname.replace(/\.html$/, "").replace(/\/index$/, "/") : req;
         caches.open(CACHE).then((c) => c.put(key, copy));
       }
       return res;
-    }).catch(() => caches.match(req.mode === "navigate" ? "/" : req, { ignoreSearch: true }))
+    }).catch(() => req.mode === "navigate"
+      ? caches.match(url.pathname.replace(/\.html$/, "").replace(/\/index$/, "/"), { ignoreSearch: true }).then((hit) => hit || caches.match("/timetable"))
+      : caches.match(req, { ignoreSearch: true }))
   );
 });

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My exams · ESTAM Exam Timetable 2026/2027</title>
+  <meta name="description" content="ESTAM Formation University first semester 2026/2027 exams, 14–22 December 2026. Pick your level and department to see your papers, sync them to your calendar and get reminders.">
+  <meta name="theme-color" content="#0d0d52">
+  <meta property="og:title" content="ESTAM Exam Timetable · First Semester 2026/2027">
+  <meta property="og:image" content="/icon-512.png">
+  <meta property="og:description" content="Exams run 14–22 December 2026 at the Administrative Building. Find your papers and add them to your calendar.">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/theme.js"></script>
+</head>
+<body>
+  <a class="skip" href="#mine">Skip to your exams</a>
+  <header class="top">
+    <div class="wrap top-in">
+      <a class="brand" href="/" aria-label="ESTAM exams home">
+        <img class="logo" src="/logo.png" width="44" height="44" alt="ESTAM Formation University logo">
+        <div><strong>ESTAM Formation University</strong><span>Examinations</span></div>
+      </a>
+      <button class="theme" id="themeBtn" type="button" aria-label="Theme: Auto. Click to change.">
+        <svg class="ti-auto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>
+        <svg class="ti-light off" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>
+        <svg class="ti-dark off" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/></svg>
+        <span class="tl">Auto</span>
+      </button>
+      <nav class="nav" aria-label="Sections">
+        <a href="#mine">My exams</a>
+        <a href="#search">Find a course</a>
+        <a href="#full">Full timetable</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="banner offline" id="offline" hidden>You're offline. Showing the timetable saved on this device.</div>
+  <div class="banner error" id="dataError" role="alert" hidden></div>
+
+  <main>
+    <section class="hero hero-slim">
+      <div class="wrap">
+        <a class="back" href="/">← Home</a>
+        <p class="kick"><span class="dot" aria-hidden="true"></span>First Semester · 2026/2027</p>
+        <h1>Exam <span class="pen">timetable<svg class="pen-line" viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path d="M3 12 C 60 4, 120 15, 180 8 S 270 6, 297 10"/></svg></span></h1>
+        <p class="hero-meta"><span>14 – 22 Dec 2026</span><span>9–11 AM · 12–2 PM · 2–4 PM</span><span>Administrative Building</span><span>Updated <b id="updated">3 December 2026</b></span></p>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <noscript>
+        <p class="noscript">This page needs JavaScript to show your timetable. You can still <a href="/timetable-2026-2027-first-semester.pdf">open the official PDF timetable</a>.</p>
+      </noscript>
+      <div class="pick" id="pick">
+        <div>
+          <span class="lab" id="lvlLab">Your level</span>
+          <div class="seg" role="group" aria-labelledby="lvlLab" id="levels"></div>
+        </div>
+        <div>
+          <label class="lab" for="dept">Your department</label>
+          <select id="dept"></select>
+        </div>
+      </div>
+    </div>
+
+    <section class="wrap" id="mine" tabindex="-1">
+      <div class="next" id="next"></div>
+      <p class="sr" id="announce" aria-live="polite" aria-atomic="true"></p>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 id="myTitle">Your exams</h2>
+            <p class="sub" id="mySub"></p>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="syncBtn" type="button" aria-expanded="false" aria-controls="sync">Sync to calendar</button>
+            <button class="btn" id="share" type="button">Share</button>
+            <button class="btn" id="print" type="button">Print</button>
+          </div>
+        </div>
+
+        <div class="sync" id="sync" hidden>
+          <h3>Add your exams to your calendar</h3>
+          <p class="sub">Subscribing keeps your calendar in sync. If the school moves a paper, it updates on its own. Each exam comes with reminders the evening before and one hour before.</p>
+          <div class="sync-tips" id="syncTips"></div>
+          <div class="sync-grid" id="syncLinks"></div>
+          <details class="howto">
+            <summary>A button didn't work? Add it by hand</summary>
+            <ol>
+              <li>Tap <b>Copy calendar link</b> above.</li>
+              <li><strong>Google Calendar</strong> (in a browser, not the app): open <b>calendar.google.com</b> → <b>Other calendars +</b> → <b>From URL</b> → paste → <b>Add calendar</b>. On a phone, use Chrome's <b>⋮ → Desktop site</b>. Then turn on <b>Sync</b> for it in the Android app's Settings.</li>
+              <li><strong>iPhone:</strong> Settings → Calendar → Accounts → Add Account → Other → <b>Add Subscribed Calendar</b> → paste.</li>
+              <li><strong>Outlook:</strong> Add calendar → <b>Subscribe from web</b> → paste.</li>
+              <li>Google checks for timetable changes every few hours. Apple and Outlook check about every hour.</li>
+            </ol>
+          </details>
+        </div>
+
+        <div class="banner warn inline" id="clash" role="alert" hidden></div>
+
+        <ol class="days" id="myList"></ol>
+
+        <div class="extras">
+          <h3>Carry-over or extra courses</h3>
+          <p class="sub">Writing a course outside your department's list? Add it here and it joins your timetable, calendar and countdown. Clashes are flagged.</p>
+          <form class="extra-form" id="extraForm" autocomplete="off">
+            <label class="sr" for="extraInput">Course code</label>
+            <input id="extraInput" list="codes" placeholder="Course code, e.g. CSC 212" inputmode="text" autocapitalize="characters">
+            <datalist id="codes"></datalist>
+            <button class="btn" type="submit">Add course</button>
+          </form>
+          <ul class="chips" id="chips"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap block" id="search">
+      <h2 class="mark">Find a course</h2>
+      <p class="sub">Type a course code to see when it's written and which departments write it.</p>
+      <div class="searchbox">
+        <label class="sr" for="q">Course code</label>
+        <input id="q" type="search" autocomplete="off" placeholder="e.g. CSC 101, GNS 212, FIN 301">
+      </div>
+      <div id="results" aria-live="polite"></div>
+    </section>
+
+    <section class="wrap block" id="full">
+      <div class="full-head">
+        <div>
+          <h2 id="fullTitle" class="mark">Full timetable</h2>
+          <p class="sub">Every department at the selected level. Your department is highlighted.</p>
+        </div>
+        <div class="seg small" role="group" aria-label="Level for full timetable" id="fullLevels"></div>
+      </div>
+      <div class="table-scroll" tabindex="0" aria-label="Full timetable, scrolls sideways"><table id="table"></table></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <img class="foot-seal" src="/seal.png" width="72" height="72" alt="">
+      <div>
+        <p class="foot-lead">All examinations hold at the Administrative Building.</p>
+        <p>Arrive early with your student ID and examination card. Good luck!</p>
+        <p class="muted">Taken from the official First Semester Examination Timetable, 2026/2027 session (<a href="/timetable-2026-2027-first-semester.pdf">view the PDF</a>). If anything here differs from the notice posted by the school, the official notice wins. Times are West Africa Time (WAT).</p>
+        <p class="muted" id="warnings"></p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/data.js"></script>
+  <script src="/core.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
