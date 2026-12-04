@@ -290,10 +290,12 @@ tr.me th { color: var(--red); box-shadow: inset 4px 0 0 var(--red); }
   .day { grid-template-columns: 1fr; gap: 0; }
   .dname { padding: 16px 0 4px; font-size: 19px; }
   .dname small { display: inline; margin-left: 8px; }
-  .papers { padding: 6px 0 14px 30px; margin-left: 8px; }
-  .papers::before { top: 14px; }
-  .pcode { font-size: 21px; }
-  .time { min-width: 0; }
+  .papers { padding: 6px 0 16px 30px; margin-left: 8px; gap: 16px; }
+  .papers::before { top: 10px; }
+  /* Phones: same shape on every row - time on top, course code underneath */
+  .paper { column-gap: 8px; row-gap: 0; align-items: center; }
+  .time { flex-basis: 100%; min-width: 0; font-size: 15px; }
+  .pcode { font-size: 24px; line-height: 1.2; }
   .next-card { grid-template-columns: 1fr; }
   .count { position: relative; padding-left: 0; padding-top: 14px; border-left: 0; border-top: 2px dashed rgba(255,255,255,.25); }
   .next-card::after { display: none; }
