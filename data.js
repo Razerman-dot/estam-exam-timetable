@@ -1,6 +1,6 @@
 // ESTAM Formation University — First Semester Examination Timetable, 2026/2027 session.
 // Source: FIRST_SEMESTER_EXAMINATION_TIMETABLE_2026_2027.pdf (14th – 22nd December 2026).
-// Each department row is three strings (9–11, 12–2, 2–4). Each string has 7 slots
+// Each department row is three strings (9 AM – 11 AM, 12 PM – 2 PM, 2 PM – 4 PM). Each string has 7 slots
 // separated by "|", one per exam day in DAYS order. An empty slot means no paper.
 //
 // WHEN YOU CHANGE ANYTHING: update `updated` and add 1 to `version`.
@@ -28,9 +28,9 @@ const TIMETABLE = {
   ],
 
   slots: [
-    { id: "am",  label: "9:00 – 11:00 AM", short: "9–11 AM", start: "09:00", end: "11:00" },
-    { id: "mid", label: "12:00 – 2:00 PM", short: "12–2 PM", start: "12:00", end: "14:00" },
-    { id: "pm",  label: "2:00 – 4:00 PM",  short: "2–4 PM",  start: "14:00", end: "16:00" }
+    { id: "am",  label: "9:00 AM – 11:00 AM", short: "9 AM – 11 AM", start: "09:00", end: "11:00" },
+    { id: "mid", label: "12:00 PM – 2:00 PM", short: "12 PM – 2 PM", start: "12:00", end: "14:00" },
+    { id: "pm",  label: "2:00 PM – 4:00 PM",  short: "2 PM – 4 PM",  start: "14:00", end: "16:00" }
   ],
 
   levels: (() => {

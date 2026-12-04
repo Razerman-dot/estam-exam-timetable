@@ -3,7 +3,7 @@
 Website for the ESTAM Formation University **First Semester Examination Timetable, 2026/2027 session**.
 **Live site:** https://estam-exam-timetable.vercel.app
 
-Exams run **Monday 14 to Tuesday 22 December 2026**, in three sittings (9–11 AM, 12–2 PM, 2–4 PM), at the **Administrative Building**.
+Exams run **Monday 14 to Tuesday 22 December 2026**, in three sittings (9 AM – 11 AM, 12 PM – 2 PM, 2 PM – 4 PM), at the **Administrative Building**.
 
 ## What students can do
 
@@ -40,7 +40,7 @@ There are no dependencies and no build step.
 
 ## Changing the timetable
 
-1. Edit `data.js`. Each department has three strings (9–11, 12–2, 2–4), and each string has seven slots separated by `|`, one per exam day: Mon 14, Tue 15, Wed 16, Thu 17, Fri 18, Mon 21, Tue 22. Leave a slot empty when there's no paper.
+1. Edit `data.js`. Each department has three strings (9 AM – 11 AM, 12 PM – 2 PM, 2 PM – 4 PM), and each string has seven slots separated by `|`, one per exam day: Mon 14, Tue 15, Wed 16, Thu 17, Fri 18, Mon 21, Tue 22. Leave a slot empty when there's no paper.
 2. Set `updated` to today's date and add 1 to `version`. Subscribed calendars use `version` to replace old events with the new ones.
 3. Run `npm test`. If you moved a paper on purpose, update the spot check in `tests/timetable.test.js` too.
 4. Push. Vercel redeploys within about a minute, and subscribed calendars pick up the change on their next refresh (Google can take a few hours).
@@ -49,7 +49,7 @@ The site checks the data every time it loads. If a row has the wrong number of s
 
 ## Known issue in the official PDF
 
-**ACC 303** (300 Level) is scheduled for **Thursday 17 Dec, 2–4 PM** for Accounting but **Friday 18 Dec, 2–4 PM** for Business Administration. The site shows both exactly as printed and flags the paper so students can confirm with the exams office.
+**ACC 303** (300 Level) is scheduled for **Thursday 17 Dec, 2 PM – 4 PM** for Accounting but **Friday 18 Dec, 2 PM – 4 PM** for Business Administration. The site shows both exactly as printed and flags the paper so students can confirm with the exams office.
 
 ## Safety checks on GitHub
 

@@ -180,7 +180,7 @@ select:focus, input:focus { border-color: var(--navy-3); outline: none; box-shad
 .papers { position: relative; display: grid; gap: 10px; align-content: start; padding: 18px 0 18px 28px; border-left: 2px solid var(--rule); }
 .papers::before { content: ""; position: absolute; left: -9px; top: 22px; width: 16px; height: 16px; border-radius: 50%; background: var(--panel); border: 3px solid var(--dot); }
 .paper { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; }
-.time { font-weight: 700; color: var(--red); white-space: nowrap; min-width: 136px; font-variant-numeric: tabular-nums; }
+.time { font-weight: 700; color: var(--red); white-space: nowrap; min-width: 172px; font-variant-numeric: tabular-nums; }
 .pcode { font-size: 24px; font-weight: 800; color: var(--code); white-space: nowrap; letter-spacing: .01em; }
 .free { color: var(--mute); font-style: italic; }
 .tag { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: var(--hi); color: var(--tag-ink); white-space: nowrap; }
@@ -238,7 +238,7 @@ h2.mark::after { content: ""; display: block; width: 72px; height: 6px; margin-t
 
 .full-head { display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: flex-end; }
 .table-scroll { overflow-x: auto; margin-top: 18px; background: var(--panel); border-radius: var(--radius); border: 1px solid var(--rule); box-shadow: var(--shadow); }
-table { border-collapse: collapse; width: 100%; min-width: 880px; font-size: 14px; }
+table { border-collapse: collapse; width: 100%; min-width: 1040px; font-size: 14px; }
 th, td { padding: 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
 thead th { background: var(--navy); color: #fff; white-space: nowrap; border-bottom: 0; }
 thead th small { display: block; font-weight: 500; color: var(--on-navy-mute); }
@@ -247,7 +247,7 @@ thead th:last-child { border-top-right-radius: calc(var(--radius) - 1px); }
 tbody tr:nth-child(even) { background: color-mix(in srgb, var(--hi) 55%, transparent); }
 tbody th { font-weight: 700; min-width: 170px; }
 td span { display: block; white-space: nowrap; line-height: 1.55; }
-td i { font-style: normal; color: var(--red); font-size: 11px; font-weight: 700; margin-right: 5px; display: inline-block; min-width: 30px; }
+td i { font-style: normal; color: var(--red); font-size: 11px; font-weight: 700; margin-right: 6px; display: inline-block; min-width: 74px; }
 tr.me, tr.me:nth-child(even) { background: var(--red-soft); }
 tr.me th { color: var(--red); box-shadow: inset 4px 0 0 var(--red); }
 
@@ -280,8 +280,8 @@ tr.me th { color: var(--red); box-shadow: inset 4px 0 0 var(--red); }
 @media (max-width: 720px) {
   .hero-in { display: block; position: relative; }
   .seal { position: absolute; right: max(4vw, 16px); top: -8px; width: 76px; }
-  .kick { padding-right: 84px; }
-  h1 { padding-right: 64px; }
+  .hero:not(.hero-slim) .kick { padding-right: 84px; }
+  .hero:not(.hero-slim) h1 { padding-right: 64px; }
   .seal-ring { display: none; }
   .seal img { width: 100%; }
   .pen { white-space: normal; }
@@ -320,7 +320,7 @@ tr.me th { color: var(--red); box-shadow: inset 4px 0 0 var(--red); }
   .count b { font-size: 22px; }
   .seg button { padding: 0 8px; font-size: 15px; }
   .seal { width: 60px; }
-  h1 { padding-right: 48px; }
+  .hero:not(.hero-slim) h1 { padding-right: 48px; }
 }
 
 
@@ -379,7 +379,7 @@ a.brand { color: inherit; text-decoration: none; }
 /* ===================== Slim timetable header ===================== */
 .hero-slim { padding: clamp(24px, 4vw, 40px) 0 clamp(78px, 8vw, 96px); }
 .hero-slim h1 { font-size: clamp(32px, 4.6vw, 48px); margin: 0 0 14px; }
-.back { display: inline-block; color: rgba(255,255,255,.8); text-decoration: none; font-weight: 600; font-size: 14px; margin-bottom: 14px; padding: 6px 0; }
+.back { display: block; width: fit-content; color: rgba(255,255,255,.8); text-decoration: none; font-weight: 600; font-size: 14px; margin-bottom: 14px; padding: 6px 0; }
 .back:hover { color: #fff; }
 .hero-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
 .hero-meta span { padding: 6px 12px; border-radius: 99px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); font-size: 14px; font-weight: 600; white-space: nowrap; }
