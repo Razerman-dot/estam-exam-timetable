@@ -178,9 +178,9 @@ select:focus, input:focus { border-color: var(--navy-3); outline: none; box-shad
 .dname { padding: 18px 0; font-size: 21px; font-weight: 800; line-height: 1.1; }
 .dname small { display: block; font-size: 14px; font-weight: 600; color: var(--mute); margin-top: 4px; }
 .papers { position: relative; display: grid; gap: 10px; align-content: start; padding: 18px 0 18px 28px; border-left: 2px solid var(--rule); }
-.papers::before { content: ""; position: absolute; left: -9px; top: 22px; width: 16px; height: 16px; border-radius: 50%; background: var(--panel); border: 3px solid var(--dot); }
+.papers::before { content: ""; position: absolute; left: -9px; top: 28px; width: 16px; height: 16px; border-radius: 50%; background: var(--panel); border: 3px solid var(--dot); }
 .paper { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; }
-.time { font-weight: 700; color: var(--red); white-space: nowrap; min-width: 172px; font-variant-numeric: tabular-nums; }
+.time { font-weight: 700; color: var(--red); white-space: nowrap; min-width: 172px; }
 .pcode { font-size: 24px; font-weight: 800; color: var(--code); white-space: nowrap; letter-spacing: .01em; }
 .free { color: var(--mute); font-style: italic; }
 .tag { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: var(--hi); color: var(--tag-ink); white-space: nowrap; }
@@ -290,12 +290,14 @@ tr.me th { color: var(--red); box-shadow: inset 4px 0 0 var(--red); }
   .day { grid-template-columns: 1fr; gap: 0; }
   .dname { padding: 16px 0 4px; font-size: 19px; }
   .dname small { display: inline; margin-left: 8px; }
-  .papers { padding: 6px 0 14px 22px; margin-left: 6px; }
-  .papers::before { top: 10px; }
+  .papers { padding: 6px 0 14px 30px; margin-left: 8px; }
+  .papers::before { top: 14px; }
   .pcode { font-size: 21px; }
   .time { min-width: 0; }
   .next-card { grid-template-columns: 1fr; }
-  .count { padding-left: 0; padding-top: 14px; border-left: 0; border-top: 2px dashed rgba(255,255,255,.25); }
+  .count { position: relative; padding-left: 0; padding-top: 14px; border-left: 0; border-top: 2px dashed rgba(255,255,255,.25); }
+  .next-card::after { display: none; }
+  .count::after { content: ""; position: absolute; right: -31px; top: -12px; width: 22px; height: 22px; border-radius: 50%; background: var(--bg); }
   .res { grid-template-columns: 1fr; gap: 4px; }
   .sync-grid { grid-template-columns: 1fr; }
   .extra-form { flex-direction: column; }
