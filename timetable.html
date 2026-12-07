@@ -113,7 +113,7 @@
           <p class="sub">Writing a course outside your department's list? Add it here and it joins your timetable, calendar and countdown. Clashes are flagged.</p>
           <form class="extra-form" id="extraForm" autocomplete="off">
             <label class="sr" for="extraInput">Course code</label>
-            <input id="extraInput" list="codes" placeholder="Course code, e.g. CSC 212" inputmode="text" autocapitalize="characters">
+            <input id="extraInput" list="codes" placeholder="Course code or name, e.g. CSC 212" inputmode="text" autocapitalize="characters">
             <datalist id="codes"></datalist>
             <button class="btn" type="submit">Add course</button>
           </form>
@@ -124,10 +124,10 @@
 
     <section class="wrap block" id="search">
       <h2 class="mark">Find a course</h2>
-      <p class="sub">Type a course code to see when it's written and which departments write it.</p>
+      <p class="sub">Don't know the code? Search by course name or lecturer, e.g. “accounting”, “french” or “Raymond”.</p>
       <div class="searchbox">
         <label class="sr" for="q">Course code</label>
-        <input id="q" type="search" autocomplete="off" placeholder="e.g. CSC 101, GNS 212, FIN 301">
+        <input id="q" type="search" autocomplete="off" placeholder="Course code, course name or lecturer">
       </div>
       <div id="results" aria-live="polite"></div>
     </section>
@@ -159,6 +159,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="/data.js"></script>
+  <script src="/courses.js"></script>
   <script src="/core.js"></script>
   <script src="/app.js"></script>
 </body>

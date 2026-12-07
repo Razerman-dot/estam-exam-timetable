@@ -55,6 +55,14 @@
   }
 
   const when = (p) => `${p.day.day} ${p.day.label}, ${p.slot.label}`;
+  const whenHtml = (p) => `${p.day.day} ${p.day.label}, <span class="nw">${p.slot.label}</span>`;
+  // "Introduction to Computer · Engr Raymond" (either part may be missing)
+  const meta = (c) => { const i = C.info(c); return [i.title, i.lecturer].filter(Boolean).join(" · "); };
+  const infoHtml = (c, cls) => {
+    const i = C.info(c);
+    if (!i.title && !i.lecturer) return "";
+    return `<span class="${cls}">${i.title ? `<span class="ptitle">${esc(i.title)}</span>` : ""}${i.lecturer ? `<span class="plec">${esc(i.lecturer)}</span>` : ""}</span>`;
+  };
   const timeOf = (t) => `${T.days[t.d].short} ${T.days[t.d].label} ${T.slots[t.s].short}`;
 
   // ---------- Pickers ----------
@@ -91,7 +99,7 @@
               p.clash ? '<span class="tag bad">Clash</span>' : ""
             ].join("");
             const note = p.others.length ? `<span class="pnote">Also scheduled ${esc(p.others.map(timeOf).join(", "))} for another department. Confirm with the exams office.</span>` : "";
-            return `<div class="paper${done ? " is-done" : ""}"><span class="time">${p.slot.label}</span><span class="pcode">${esc(p.code)}</span>${tags}${note}</div>`;
+            return `<div class="paper${done ? " is-done" : ""}"><span class="time">${p.slot.label}</span><span class="pcode">${esc(p.code)}</span>${tags}${infoHtml(p.code, "pinfo")}${note}</div>`;
           }).join("")
         : `<span class="free">No exam</span>`;
       return `<li class="day${past ? " past" : ""}${isToday ? " today" : ""}"><div class="dname">${day.day}<small>${day.label}${isToday ? " · Today" : ""}</small></div><div class="papers">${body}</div></li>`;
@@ -120,14 +128,14 @@
       let key = "", html = "", say = "";
       if (live) {
         key = `live|${live.code}|${live.start.getTime()}|${next ? next.code : ""}`;
-        html = `<div class="next-card live"><div><p class="lbl">Happening now</p><div class="code">${esc(live.code)}</div><p class="when">${live.slot.label} · ends in <span data-c="left"></span> min · ${T.venue}</p></div>${next ? `<p class="after">After this: <strong>${esc(next.code)}</strong>, ${when(next)}</p>` : ""}</div>`;
+        html = `<div class="next-card live"><div><p class="lbl">Happening now</p><div class="code">${esc(live.code)}</div>${infoHtml(live.code, "tinfo")}<p class="when"><span class="nw">${live.slot.label}</span> · ends in <span data-c="left"></span> min · ${T.venue}</p></div>${next ? `<p class="after">After this: <strong>${esc(next.code)}</strong>, ${whenHtml(next)}</p>` : ""}</div>`;
         say = `${live.code} is in progress.`;
       } else if (next) {
         const first = papers.indexOf(next) === 0;
         key = `next|${next.code}|${next.start.getTime()}|${first}`;
-        html = `<div class="next-card"><div><p class="lbl">${first ? "Your first paper" : "Next paper"}</p><div class="code">${esc(next.code)}</div><p class="when">${when(next)} · ${T.venue}</p></div>
+        html = `<div class="next-card"><div><p class="lbl">${first ? "Your first paper" : "Next paper"}</p><div class="code">${esc(next.code)}</div>${infoHtml(next.code, "tinfo")}<p class="when">${whenHtml(next)} · ${T.venue}</p></div>
           <div class="count" aria-hidden="true"><div><b data-c="d"></b><span>days</span></div><div><b data-c="h"></b><span>hrs</span></div><div><b data-c="m"></b><span>min</span></div><div><b data-c="s"></b><span>sec</span></div></div></div>`;
-        say = `${first ? "Your first paper" : "Next paper"}: ${next.code}, ${when(next)}.`;
+        say = `${first ? "Your first paper" : "Next paper"}: ${next.code}${C.info(next.code).title ? `, ${C.info(next.code).title}` : ""}, ${when(next)}.`;
       } else if (papers.length) {
         key = `over|${papers.length}`;
         html = `<div class="next-card over"><div><p class="lbl">All done</p><p class="when">All ${papers.length} of your papers this semester are finished. Well done.</p></div></div>`;
@@ -214,7 +222,7 @@
     const body = T.levels[lvl].map(([dept, ...rows]) => {
       const tds = T.days.map((_, d) => `<td>${rows.map((row, s) => {
         const c = row.split("|")[d];
-        return c ? `<span><i>${T.slots[s].short}</i>${esc(c)}</span>` : "";
+        return c ? `<span title="${esc(meta(c))}"><i>${T.slots[s].short}</i>${esc(c)}</span>` : "";
       }).join("")}</td>`).join("");
       return `<tr class="${lvl === state.lvl && dept === state.dept ? "me" : ""}"><th scope="row">${esc(dept)}</th>${tds}</tr>`;
     }).join("");
@@ -227,8 +235,14 @@
     const out = $("results");
     if (raw.replace(/\s/g, "").length < 2) { out.innerHTML = ""; return; }
     const q = C.codeKey(raw);
-    const hits = C.allPapers(T).filter((p) => C.codeKey(p.code).includes(q));
-    if (!hits.length) { out.innerHTML = `<p class="empty">No course matches “${esc(raw)}”. Check the code and try again.</p>`; return; }
+    const words = raw.toLowerCase().split(/\s+/).filter(Boolean);
+    const matches = (code) => {
+      if (C.codeKey(code).includes(q)) return true;
+      const hay = meta(code).toLowerCase();
+      return words.every((w) => hay.includes(w));
+    };
+    const hits = C.allPapers(T).filter((p) => matches(p.code));
+    if (!hits.length) { out.innerHTML = `<p class="empty">Nothing matches “${esc(raw)}”. Try a course code, part of the course name, or a lecturer's name.</p>`; return; }
     const groups = new Map();
     hits.forEach((h) => {
       const k = `${h.code}|${h.d}|${h.s}`;
@@ -240,14 +254,23 @@
     out.innerHTML = `<div class="results">${list.map((g) => {
       const day = T.days[g.d], slot = T.slots[g.s];
       const inList = have.has(C.codeKey(g.code));
-      return `<div class="res"><div class="rc">${esc(g.code)}</div><div><div class="rw">${day.day} ${day.label} · ${slot.label}</div><div class="rd">${esc(g.who.join(", "))}</div></div>
+      const i = C.info(g.code);
+      return `<div class="res"><div class="rc">${esc(g.code)}</div><div>${i.title ? `<div class="rt">${esc(i.title)}</div>` : ""}${i.lecturer ? `<div class="rl">${esc(i.lecturer)}</div>` : ""}<div class="rw">${day.day} ${day.label} · ${slot.label}</div><div class="rd">${esc(g.who.join(", "))}</div></div>
         <div class="ra">${inList ? '<span class="muted">In your list</span>' : `<button class="btn small" type="button" data-add="${esc(g.code)}">Add to my exams</button>`}</div></div>`;
     }).join("")}</div>`;
   }
 
   // ---------- Extras ----------
   function addExtra(code) {
-    const hit = C.lookup(T, code);
+    let hit = C.lookup(T, code);
+    if (!hit) {
+      // Typed a course name instead of a code? Accept it if it points to exactly one course.
+      const v = code.toLowerCase().trim();
+      const byName = C.allCodes(T).filter((c) => C.info(c).title.toLowerCase() === v);
+      const loose = byName.length ? byName : C.allCodes(T).filter((c) => C.info(c).title.toLowerCase().includes(v));
+      if (loose.length === 1) hit = C.lookup(T, loose[0]);
+      else if (loose.length > 1) { toast(`“${code}” matches ${loose.length} courses. Pick one from the list.`); return false; }
+    }
     if (!hit) { toast(`“${code}” isn't on this timetable`); return false; }
     if (mine().papers.some((p) => C.codeKey(p.code) === C.codeKey(hit.code))) { toast(`${hit.code} is already in your timetable`); return false; }
     state.extras.push(hit.code);
@@ -270,7 +293,7 @@
   }
   function shareText() {
     const lines = [`ESTAM exams: ${state.lvl} Level ${state.dept}`, `Venue: ${T.venue}`, ""];
-    mine().papers.forEach((p) => lines.push(`${p.day.short} ${p.day.label}, ${p.slot.label}: ${p.code}${p.extra ? " (carry-over)" : ""}`));
+    mine().papers.forEach((p) => lines.push(`${p.day.short} ${p.day.label}, ${p.slot.label}: ${p.code}${p.title ? ` (${p.title})` : ""}${p.extra ? " [carry-over]" : ""}`));
     return lines.join("\n");
   }
   async function share() {
@@ -322,7 +345,7 @@
   window.addEventListener("offline", setOffline);
   setOffline();
 
-  $("codes").innerHTML = C.allCodes(T).map((c) => `<option value="${esc(c)}">`).join("");
+  $("codes").innerHTML = C.allCodes(T).map((c) => `<option value="${esc(c)}">${esc(meta(c))}</option>`).join("");
 
   renderAll();
   setInterval(renderMine, 60000); // keeps "today", "done" and "past" current

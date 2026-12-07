@@ -11,7 +11,7 @@ Exams run **Monday 14 to Tuesday 22 December 2026**, in three sittings (9 AM –
 - See a live countdown to their next paper, an "in progress" badge during exams, and papers marked done afterwards
 - **Sync to calendar**: subscribe in Google Calendar, Apple Calendar or Outlook, or with any app that accepts a calendar link. The calendar updates itself if the timetable changes. Every paper has reminders the evening before and one hour before.
 - Add **carry-over courses** to their list. These also go into their calendar, and any clashes are flagged.
-- Search a course code to see when it's written and which departments write it
+- See each paper's course title and lecturer, and search by code, course name or lecturer
 - Share their timetable (WhatsApp-friendly), print it, or send a link that opens straight to their department
 - Use it offline after the first visit, and install it to their home screen
 - See the full timetable grid for each level
@@ -28,6 +28,7 @@ theme.js              light / dark / auto switch
 styles.css            styles (light, dark, print)
 app.js                timetable page logic
 core.js               shared logic: lookups, clash detection, data checks, .ics builder
+courses.js            course title + lecturer for each code (from the departmental timetables)
 data.js               THE TIMETABLE: the only file to edit when the school changes something
 api/calendar.js       calendar feed served at /cal/<level>/<department>.ics
 sw.js                 offline support

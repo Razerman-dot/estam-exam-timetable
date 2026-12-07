@@ -4,6 +4,7 @@
 // so a change to data.js reaches students' calendars without them doing anything.
 const T = require("../data.js");
 const C = require("../core.js");
+C.useCourses(require("../courses.js"));
 
 module.exports = (req, res) => {
   const url = new URL(req.url || "/", "http://localhost");

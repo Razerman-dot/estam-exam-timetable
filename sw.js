@@ -1,7 +1,7 @@
 // Offline support. Pages and data load from the network first, so students always get
 // the newest timetable when they're online. The saved copy is only used when they're offline.
-const CACHE = "estam-exams-v9";
-const CORE = ["/", "/timetable", "/landing.js", "/redirect.js", "/styles.css", "/app.js", "/theme.js", "/core.js", "/data.js", "/logo.png", "/seal.png", "/manifest.webmanifest", "/icon-192.png"];
+const CACHE = "estam-exams-v10";
+const CORE = ["/", "/timetable", "/landing.js", "/redirect.js", "/styles.css", "/app.js", "/theme.js", "/core.js", "/data.js", "/courses.js", "/logo.png", "/seal.png", "/manifest.webmanifest", "/icon-192.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));

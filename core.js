@@ -12,6 +12,16 @@
   const codeKey = (c) => String(c).toUpperCase().replace(/[^A-Z0-9]/g, "");
   const cells = (row) => row.split("|");
 
+  // ---------- Course titles and lecturers (courses.js) ----------
+  // Browser: courses.js sets self.COURSES before this file runs. Node: call useCourses(require("./courses.js")).
+  let COURSES = (typeof self !== "undefined" && self.COURSES) || null;
+  const useCourses = (map) => { COURSES = map || null; };
+  /** { title, lecturer } for a course code; empty strings when unknown. */
+  function info(code) {
+    const hit = COURSES && COURSES[String(code).toUpperCase().replace(/\s+/g, " ").replace(/^([A-Z]+)\s*(\d)/, "$1 $2")];
+    return { title: (hit && hit[0]) || "", lecturer: (hit && hit[1]) || "" };
+  }
+
   /** Exam start/end as a real Date in West Africa Time. */
   const at = (T, date, hhmm) => new Date(`${date}T${hhmm}:00${T.tzOffset}`);
 
@@ -70,7 +80,7 @@
     const seen = new Set();
     const papers = [];
     const make = (code, d, s, extra) => ({
-      code, d, s, extra, clash: false, others: otherTimes(T, code, d, s),
+      code, d, s, extra, clash: false, others: otherTimes(T, code, d, s), ...info(code),
       day: T.days[d], slot: T.slots[s],
       start: at(T, T.days[d].date, T.slots[s].start),
       end: at(T, T.days[d].date, T.slots[s].end)
@@ -120,6 +130,10 @@
         warnings.push(`${e.code} is scheduled at ${e.times.length} different times: ${where.join("; ")}`);
       });
     }
+    if (!errs.length && COURSES) {
+      const noInfo = [...courseTimes(T).values()].map((e) => e.code).filter((c) => !info(c).title);
+      if (noInfo.length) warnings.push(`No course title yet for: ${noInfo.join(", ")}`);
+    }
     return { errors: [...new Set(errs)], warnings };
   }
 
@@ -148,9 +162,9 @@
         `UID:${p.day.date}-${p.slot.id}-${codeKey(p.code)}@estam-exams`,
         `DTSTAMP:${stamp}`, `LAST-MODIFIED:${stamp}`, `SEQUENCE:${T.version || 0}`,
         `DTSTART:${icsTime(p.start)}`, `DTEND:${icsTime(p.end)}`,
-        `SUMMARY:${icsText(`${p.code} exam${p.extra ? " (carry-over)" : ""}`)}`,
+        `SUMMARY:${icsText(`${p.code}${p.title ? ` - ${p.title}` : ""} exam${p.extra ? " (carry-over)" : ""}`)}`,
         `LOCATION:${icsText(`${T.venue}, ESTAM Formation University`)}`,
-        `DESCRIPTION:${icsText(`${T.title}, ${T.session.replace(/[^\x20-\x7E]/g, "-")}. Sitting ${p.slot.start}-${p.slot.end}. Venue: ${T.venue}. Bring your student ID and examination card.`)}`,
+        `DESCRIPTION:${icsText(`${p.title ? `${p.code}: ${p.title}. ` : ""}${p.lecturer ? `Lecturer: ${p.lecturer}. ` : ""}${T.title}, ${T.session.replace(/[^\x20-\x7E]/g, "-")}. Sitting ${p.slot.start}-${p.slot.end}. Venue: ${T.venue}. Bring your student ID and examination card.`)}`,
         "STATUS:CONFIRMED", "TRANSP:OPAQUE",
         "BEGIN:VALARM", "TRIGGER:-PT12H", "ACTION:DISPLAY", `DESCRIPTION:${icsText(`${p.code} exam tomorrow`)}`, "END:VALARM",
         "BEGIN:VALARM", "TRIGGER:-PT1H", "ACTION:DISPLAY", `DESCRIPTION:${icsText(`${p.code} exam in 1 hour`)}`, "END:VALARM",
@@ -161,5 +175,5 @@
     return lines.map(fold).join("\r\n") + "\r\n";
   }
 
-  return { slug, codeKey, at, dateKey, allPapers, courseTimes, lookup, otherTimes, allCodes, findDept, papersFor, validate, buildIcs };
+  return { useCourses, info, slug, codeKey, at, dateKey, allPapers, courseTimes, lookup, otherTimes, allCodes, findDept, papersFor, validate, buildIcs };
 });

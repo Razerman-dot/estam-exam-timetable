@@ -99,11 +99,43 @@ test("calendar feed works through the rewrite query too, with extras and downloa
   const r = await call("/api/calendar?level=300&file=computer-science-it.ics&extra=CSC-212&download=1");
   assert.equal(r.status, 200);
   assert.equal((r.body.match(/BEGIN:VEVENT/g) || []).length, 10);
-  assert.match(r.body, /CSC 212 exam \(carry-over\)/);
+  assert.match(r.body, /CSC 212 - Data Structure and Algorithms exam \(carry-over\)/);
   assert.match(r.headers["content-disposition"], /^attachment/);
 });
 
 test("unknown department gives 404", async () => {
   const r = await call("/cal/300/basket-weaving.ics");
   assert.equal(r.status, 404);
+});
+
+// ---------- Course titles and lecturers ----------
+const COURSES = require("../courses.js");
+C.useCourses(COURSES);
+
+test("every exam paper has a course title and lecturer", () => {
+  const missing = [...new Set(C.allPapers(T).map((p) => p.code))].filter((c) => !C.info(c).title || !C.info(c).lecturer);
+  assert.deepEqual(missing, []);
+});
+
+test("course titles and lecturers match the departmental timetables", () => {
+  assert.deepEqual(C.info("CSC 101"), { title: "Introduction to Computer", lecturer: "Engr Raymond" });
+  assert.deepEqual(C.info("ACC 101"), { title: "Principles of Accounting", lecturer: "Mr Quazeem" });
+  assert.deepEqual(C.info("GNS 101"), { title: "Use of English", lecturer: "Mrs Archibong" });
+  assert.deepEqual(C.info("BUD 301"), { title: "Building Economics", lecturer: "Mrs Kate" });
+  assert.deepEqual(C.info("mcb317"), { title: "Pathogenic Bacteriology", lecturer: "Mr Osazuwa" }, "lookups ignore case/spacing");
+  assert.deepEqual(C.info("XYZ 999"), { title: "", lecturer: "" }, "unknown code gives empty info");
+});
+
+test("courses.js only holds title and lecturer", () => {
+  Object.entries(COURSES).forEach(([code, v]) => {
+    assert.match(code, /^[A-Z]{3} \d{3}$/);
+    assert.ok(Array.isArray(v) && v.length === 2 && v.every((x) => typeof x === "string" && x.trim()), code);
+  });
+});
+
+test("calendar events include the course title and lecturer", async () => {
+  const r = await call("/cal/100/computer-science-it.ics");
+  assert.match(r.body, /SUMMARY:CSC 112 - Introduction to Basic Programming exam/);
+  assert.match(r.body.replace(/\r\n /g, ""), /Lecturer: Mr Joseph/);
+  r.body.split("\r\n").forEach((line) => assert.ok(Buffer.byteLength(line) <= 75, `line too long: ${line}`));
 });
