@@ -13,8 +13,8 @@ const TIMETABLE = {
   session: "2026/2027 Academic Session",
   range: "14th – 22nd December 2026",
   venue: "Administrative Building",
-  updated: "2026-12-03",
-  version: 1,
+  updated: "2026-12-07",
+  version: 2,
   tzOffset: "+01:00", // West Africa Time (Cotonou / Lagos)
 
   days: [
@@ -74,7 +74,7 @@ const TIMETABLE = {
         ["Business Administration", "BUS 211|BFN 215|LAW 205|BUS 212|ECN 203|GNS 212|FRN 211", "MEC 207|BUS 202|BUS 207|ECN 207|||FRN 201", E],
         ["Human Resource Management", "HRM 207|BFN 215|LAW 205|BUS 212|ECN 203|GNS 212|FRN 211", "|HRM 205||ECN 207|||FRN 201", E],
         ["Economics", "|BFN 215|LAW 205|BUS 212|ECN 203|GNS 212|FRN 211", "MEC 207|LAW 213||ECN 207|||FRN 201", E],
-        ["Accounting", "ACC 201|BFN 215|ACC 203|ACC 205|ACC 207|GNS 212|FRN 211", "MEC 207|||ECN 207|||FRN 201", E],
+        ["Accounting", "ACC 201|BFN 215|LAW 205|ACC 205|ACC 207|GNS 212|FRN 211", "MEC 207||ACC 203|ECN 207|||FRN 201", E],
         ["International Relations", L2_INR, L2_INR_MID, E],
         ["Political Science", L2_INR, L2_INR_MID, E],
         ["Public Administration", L2_INR, L2_INR_MID, E],
@@ -98,7 +98,7 @@ const TIMETABLE = {
         ["Computer Science / IT", E, "||||CSC 315|GNS 314|", "CNG 307|CSC 303|CSC 304|CSC 305|CSC 312|ENT 311|FRN 301"],
         ["Microbiology", E, L3_BIO_MID, L3_BIO_PM],
         ["Biochemistry", E, L3_BIO_MID, L3_BIO_PM],
-        ["Estate Management", E, L3_GNS, "|||||ENT 311|FRN 301"]
+        ["Estate Management", E, "BUD 301|||||GNS 314|", "ESM 301|ESM 311|ESM 321|ESM 331|ESM 341|ENT 311|FRN 301"]
       ]
     };
   })()

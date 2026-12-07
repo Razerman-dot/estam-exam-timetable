@@ -39,7 +39,13 @@ const FROM_PDF = [
   ["300", "Accounting", 4, 2, "ACC 311"],
   ["300", "Sociology / Criminology", 2, 2, "INR 303"],
   ["300", "Estate Management", 5, 1, "GNS 314"],
-  ["300", "Estate Management", 6, 2, "FRN 301"]
+  ["300", "Estate Management", 6, 2, "FRN 301"],
+  // Changes in the 7 Dec 2026 revision of the PDF
+  ["200", "Accounting", 2, 0, "LAW 205"],
+  ["200", "Accounting", 2, 1, "ACC 203"],
+  ["300", "Estate Management", 0, 1, "BUD 301"],
+  ["300", "Estate Management", 0, 2, "ESM 301"],
+  ["300", "Estate Management", 4, 2, "ESM 341"]
 ];
 test("spot checks match the PDF", () => {
   FROM_PDF.forEach(([lvl, dept, d, s, code]) => {
@@ -60,7 +66,8 @@ test("paper counts per department", () => {
   assert.equal(n("100", "Business Administration"), 11);
   assert.equal(n("200", "Microbiology"), 13);
   assert.equal(n("300", "Computer Science / IT"), 9);
-  assert.equal(n("300", "Estate Management"), 3);
+  assert.equal(n("300", "Estate Management"), 9);
+  assert.equal(n("200", "Accounting"), 11);
 });
 
 test("carry-over courses are added once and clashes are detected", () => {
