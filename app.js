@@ -58,6 +58,13 @@
   const whenHtml = (p) => `${p.day.day} ${p.day.label}, <span class="nw">${p.slot.label}</span>`;
   // "Introduction to Computer · Engr Raymond" (either part may be missing)
   const meta = (c) => { const i = C.info(c); return [i.title, i.lecturer].filter(Boolean).join(" · "); };
+  // Subject behind each code prefix, used only for search ("french" finds FRN papers titled in French).
+  const SUBJECT = { ACC: "accounting", BCH: "biochemistry", BFN: "banking finance", BIO: "biology", BUD: "building", BUS: "business administration management",
+    CHM: "chemistry", CNG: "computer engineering software", CRM: "criminology", CSC: "computer science programming", CSS: "social science sociology",
+    ECN: "economics", ECO: "economics", ENT: "entrepreneurship", ESM: "estate management", FIN: "finance", FRN: "french francais", GNS: "general studies",
+    HRM: "human resource management", INR: "international relations", LAW: "law", MAT: "mathematics maths", MCB: "microbiology", MCM: "mass communication",
+    MEC: "economics", MTH: "mathematics maths", PHY: "physics", POL: "political science", SOC: "sociology", TLM: "transport logistics", URP: "urban planning", ZOO: "zoology" };
+  const haystack = (c) => `${meta(c)} ${SUBJECT[c.slice(0, 3)] || ""}`.toLowerCase();
   const infoHtml = (c, cls) => {
     const i = C.info(c);
     if (!i.title && !i.lecturer) return "";
@@ -177,7 +184,7 @@
   DEV.apple = DEV.ios || DEV.mac;
 
   function renderSync() {
-    if (!online) { $("syncLinks").innerHTML = '<p class="sub">Calendar sync works once the site is online.</p>'; $("syncTips").innerHTML = ""; return; }
+    if (!online) { $("syncLinks").innerHTML = '<p class="sub">Calendar sync works once the site is online.</p>'; $("syncTips").innerHTML = ""; $("syncWarn").innerHTML = ""; return; }
     const https = feedUrl();
     const webcal = https.replace(/^https?:/, "webcal:");
     const name = `ESTAM exams - ${state.lvl}L ${state.dept}`;
@@ -197,8 +204,9 @@
     }).join("") + `<button class="sync-opt" type="button" id="copyFeed"><strong>Copy calendar link</strong><span>For any other app that accepts a subscription link</span></button>`;
 
     const tips = [];
+    $("syncWarn").innerHTML = "";
     if (DEV.inApp) {
-      tips.push(`<div class="tip bad"><strong>Open this page in ${DEV.apple ? "Safari" : "Chrome"} first.</strong> You're in an app's built-in browser (like WhatsApp or Instagram), which blocks calendar links. Tap the <b>⋮</b> or <b>…</b> menu and choose <b>Open in ${DEV.apple ? "Safari" : "Chrome"}</b>, or <button type="button" class="linkbtn" id="copyPage">copy this page's link</button> and paste it in your browser.</div>`);
+      $("syncWarn").innerHTML = (`<div class="tip bad"><strong>Open this page in ${DEV.apple ? "Safari" : "Chrome"} first.</strong> You're in an app's built-in browser (like WhatsApp or Instagram), which blocks calendar links. Tap the <b>⋮</b> or <b>…</b> menu and choose <b>Open in ${DEV.apple ? "Safari" : "Chrome"}</b>, or <button type="button" class="linkbtn" id="copyPage">copy this page's link</button> and paste it in your browser.</div>`);
     }
     if (DEV.android) {
       tips.push(`<div class="tip"><strong>Android: after tapping Google Calendar</strong>
@@ -238,7 +246,7 @@
     const words = raw.toLowerCase().split(/\s+/).filter(Boolean);
     const matches = (code) => {
       if (C.codeKey(code).includes(q)) return true;
-      const hay = meta(code).toLowerCase();
+      const hay = haystack(code);
       return words.every((w) => hay.includes(w));
     };
     const hits = C.allPapers(T).filter((p) => matches(p.code));
@@ -247,15 +255,24 @@
     hits.forEach((h) => {
       const k = `${h.code}|${h.d}|${h.s}`;
       if (!groups.has(k)) groups.set(k, { ...h, who: [] });
-      groups.get(k).who.push(`${h.lvl}L ${h.dept}`);
+      groups.get(k).who.push(h);
     });
+    // "All 100 Level departments" instead of listing all 13 names
+    const whoText = (who) => {
+      const out = [];
+      [...new Set(who.map((w) => w.lvl))].forEach((lvl) => {
+        const here = who.filter((w) => w.lvl === lvl).map((w) => w.dept);
+        out.push(here.length === T.levels[lvl].length && here.length > 2 ? `All ${lvl} Level departments` : here.map((d) => `${lvl}L ${d}`).join(", "));
+      });
+      return out.join(" · ");
+    };
     const have = new Set(mine().papers.map((p) => C.codeKey(p.code)));
     const list = [...groups.values()].sort((a, b) => a.code.localeCompare(b.code) || a.d - b.d || a.s - b.s).slice(0, 40);
     out.innerHTML = `<div class="results">${list.map((g) => {
       const day = T.days[g.d], slot = T.slots[g.s];
       const inList = have.has(C.codeKey(g.code));
       const i = C.info(g.code);
-      return `<div class="res"><div class="rc">${esc(g.code)}</div><div>${i.title ? `<div class="rt">${esc(i.title)}</div>` : ""}${i.lecturer ? `<div class="rl">${esc(i.lecturer)}</div>` : ""}<div class="rw">${day.day} ${day.label} · ${slot.label}</div><div class="rd">${esc(g.who.join(", "))}</div></div>
+      return `<div class="res"><div class="rc">${esc(g.code)}</div><div>${i.title ? `<div class="rt">${esc(i.title)}</div>` : ""}${i.lecturer ? `<div class="rl">${esc(i.lecturer)}</div>` : ""}<div class="rw">${day.day} ${day.label} · ${slot.label}</div><div class="rd">${esc(whoText(g.who))}</div></div>
         <div class="ra">${inList ? '<span class="muted">In your list</span>' : `<button class="btn small" type="button" data-add="${esc(g.code)}">Add to my exams</button>`}</div></div>`;
     }).join("")}</div>`;
   }
@@ -336,7 +353,7 @@
     $("syncBtn").setAttribute("aria-expanded", String(open));
   });
   $("syncLinks").addEventListener("click", (e) => { if (e.target.closest("#copyFeed")) copy(feedUrl(), "Calendar link copied"); });
-  $("syncTips").addEventListener("click", (e) => { if (e.target.closest("#copyPage")) copy(location.href, "Page link copied. Paste it in your browser."); });
+  $("syncWarn").addEventListener("click", (e) => { if (e.target.closest("#copyPage")) copy(location.href, "Page link copied. Paste it in your browser."); });
   $("share").addEventListener("click", share);
   $("print").addEventListener("click", () => window.print());
 
